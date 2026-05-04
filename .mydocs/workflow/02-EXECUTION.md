@@ -11,10 +11,12 @@ Systematic flow for task execution and atomic logging.
 - Verify logic against **[.mydocs/phases/<current-phase>/spec.md]**.
 - Implement code changes following established architecture.
 - **Rule (Atomic Logic):** No more than 1-2 files per commit. Keep changes focused.
+- **Skill:** Use `caveman-commit` to generate ultra-compressed commit messages.
 
 ## 2. Atomic Git Commits
 - Commit after every functional sub-task or task completion.
 - **Mandatory:** Max 2 files per commit. If > 2 files, split into separate logic steps.
+- **Automation:** Invoke `caveman-commit` skill for standardized formatting.
 - Format: `type(scope): concise description`.
   - `feat`: New functionality.
   - `debt`: Technical debt cleanup.

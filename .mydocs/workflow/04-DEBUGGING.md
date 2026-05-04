@@ -2,7 +2,7 @@
   WHEN: A bug is discovered by a Human or System at any point. 
   USE CASE: Fixing undetected issues, explaining root causes, and ensuring human-verified stability. 
 -->
-# 05 - Debugging & Human-in-the-Loop Guidelines
+# 04 - Debugging & Human-in-the-Loop Guidelines
 
 Protocol for resolving unexpected issues and maintaining high reliability.
 
@@ -12,6 +12,7 @@ Protocol for resolving unexpected issues and maintaining high reliability.
 - Log entry in **[.mydocs/BUG_LOG.md]**.
 
 ## 2. Root Cause Analysis (RCA)
+- **Skill:** Use `diagnose` skill for disciplined reproduction and instrumentation.
 - **Explain:** Why did it happen? Why did the system not catch it?
 - Identify if **ADR** or **PRD** logic was violated.
 

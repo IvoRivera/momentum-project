@@ -2,14 +2,14 @@
   WHEN: A new conversation starts or after a long break.
   USE CASE: Re-aligning the AI agent with the project's current reality.
 -->
-# 07 - Resume Guidelines (Bootstrapping)
+# 06 - Resume Guidelines (Bootstrapping)
 
 Process for re-entering the project flow after a pause.
 
 ## 1. Context Loading (Mandatory)
 - Read **[CONTEXT.md]** and **[mometum-app-PRD.md]**.
 - Read **[.mydocs/project_status.md]** and **[.mydocs/roadmap.md]**.
-- **Crucial:** Find and read the latest **CHECKPOINT.md** in the active phase folder.
+- **Crucial:** Read **[.mydocs/CHECKPOINT.md]** to align with last session state.
 
 ## 2. Rule Alignment
 - Read **[.mydocs/workflow/02-EXECUTION.md]** to remember the Atomic Commit rule.

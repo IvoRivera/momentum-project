@@ -2,7 +2,7 @@
   WHEN: User says "Pause", "See you later", or "Session end".
   USE CASE: Preserving state for the next AI agent.
 -->
-# 06 - Pause Guidelines (Handover)
+# 05 - Pause Guidelines (Handover)
 
 Systematic process for closing a session and ensuring no context is lost.
 
@@ -12,7 +12,7 @@ Systematic process for closing a session and ensuring no context is lost.
 - Record any pending lint errors or half-finished logic.
 
 ## 2. Generate Checkpoint
-- Create **[.mydocs/phases/<current-phase>/CHECKPOINT.md]**.
+- Create **[.mydocs/CHECKPOINT.md]**.
 - **Contents:**
   - **Objective:** What were we trying to achieve in the last 5 turns?
   - **Status:** Where exactly did we stop?
