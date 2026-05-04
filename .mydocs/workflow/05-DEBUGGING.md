@@ -26,3 +26,16 @@ Protocol for resolving unexpected issues and maintaining high reliability.
 
 ## 5. Prevention
 - Ask: "Should we add a new **Validation Metric** to **01-PLANNING** to prevent this forever?"
+
+## 6. Complex Bugs (>1 Iteration)
+- **Trigger:** Bug not fixed after 1 full turn or 30+ mins work.
+- **Action:** Create directory **[.mydocs/bugs/BUG-<ID>/]**.
+- **Contents:**
+  - `context.md`: Detailed logs, stack traces, and environment state.
+  - `attempts.md`: List of failed fixes and why they didn't work.
+- **Commit:** `docs(bug): record context for BUG-<ID>` (Commit folder before code fix).
+
+## 7. Postponement & Backlog
+- **Rule:** If bug is [P1/P2] and fix is high-effort, user may postpone.
+- **Status:** Update `BUG_LOG.md` to `POSTPONED`.
+- **Sync:** If unresolved at Phase end, move to **[project_status.md]** under Technical Debt.
