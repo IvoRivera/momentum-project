@@ -6,12 +6,55 @@ import * as Haptics from 'expo-haptics';
 import { useTimerStore } from '../src/store/timerStore';
 import { useAuthStore } from '../src/store/authStore';
 import { usePresence } from '../src/hooks/usePresence';
+import Animated, { 
+  useAnimatedStyle, 
+  withRepeat, 
+  withTiming, 
+  withSequence,
+  useSharedValue,
+  interpolateColor
+} from 'react-native-reanimated';
+
+const AnimatedTouchableOpacity = Animated.createAnimatedComponent(TouchableOpacity);
 
 export default function TimerScreen() {
   const router = useRouter();
   const { elapsed, isActive, startTimer, stopTimer, tick, syncSession } = useTimerStore();
   const { clientId, initialize: initAuth } = useAuthStore();
   const { total: presenceCount } = usePresence();
+  
+  const scale = useSharedValue(1);
+
+  useEffect(() => {
+    if (isActive) {
+      scale.value = withRepeat(
+        withSequence(
+          withTiming(1.05, { duration: 2000 }),
+          withTiming(1, { duration: 2000 })
+        ),
+        -1,
+        true
+      );
+    } else {
+      scale.value = withTiming(1);
+    }
+  }, [isActive]);
+
+  const animatedButtonStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: scale.value }],
+    shadowOpacity: withTiming(isActive ? 0.5 : 0),
+    shadowRadius: withTiming(isActive ? 20 : 0),
+    shadowColor: interpolateColor(
+      elapsed,
+      [0, 300],
+      ['#4ade80', '#fbbf24'] // Green to Gold
+    ),
+    borderColor: interpolateColor(
+      elapsed,
+      [0, 300],
+      ['#4ade80', '#fbbf24']
+    )
+  }));
 
   useEffect(() => {
     initAuth().then(() => {
@@ -68,8 +111,8 @@ export default function TimerScreen() {
         <Text style={styles.presenceText}>● {presenceCount} {presenceCount === 1 ? 'persona enfocada' : 'personas enfocadas'}</Text>
       </TouchableOpacity>
 
-      <TouchableOpacity 
-        style={[styles.button, isActive && styles.buttonActive]} 
+      <AnimatedTouchableOpacity 
+        style={[styles.button, isActive && styles.buttonActive, animatedButtonStyle]} 
         onPress={handleToggle}
         activeOpacity={0.8}
       >
@@ -77,7 +120,7 @@ export default function TimerScreen() {
         <Text style={styles.buttonLabel}>
           {isActive ? (isMomentumReached ? 'MOMENTUM' : 'ENFOQUE') : 'INICIAR'}
         </Text>
-      </TouchableOpacity>
+      </AnimatedTouchableOpacity>
 
       {isMomentumReached && (
         <Text style={styles.congratsText}>¡Momentum alcanzado!</Text>
@@ -120,7 +163,6 @@ const styles = StyleSheet.create({
     borderColor: '#333',
   },
   buttonActive: {
-    borderColor: '#4ade80',
     backgroundColor: '#000',
   },
   timerText: {

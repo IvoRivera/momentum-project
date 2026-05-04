@@ -56,12 +56,12 @@ Deno.serve(async (req: Request) => {
         .eq("id", bot.id);
     }
 
-    // 4. Add new bots if below target
+    // 4. Handle bot population
     if (currentBots.length < targetBotCount) {
+      // Add new bots
       const diff = targetBotCount - currentBots.length;
       for (let i = 0; i < diff; i++) {
         const alias = `${ADJECTIVES[Math.floor(Math.random() * ADJECTIVES.length)]} ${ANIMALS[Math.floor(Math.random() * ANIMALS.length)]}`;
-        // New bots start at 0 or small randomized value
         await supabase
           .from("active_bots")
           .insert({ 
@@ -69,6 +69,15 @@ Deno.serve(async (req: Request) => {
             elapsed_seconds: Math.floor(Math.random() * 60),
             status: 'active'
           });
+      }
+    } else if (currentBots.length > targetBotCount) {
+      // Delete excess bots immediately to respect limits
+      const toDelete = currentBots
+        .slice(0, currentBots.length - targetBotCount)
+        .map(b => b.id);
+      
+      if (toDelete.length > 0) {
+        await supabase.from("active_bots").delete().in("id", toDelete);
       }
     }
 
