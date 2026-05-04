@@ -122,6 +122,13 @@ export default function TimerScreen() {
       >
         <Text style={styles.presenceText}>● {presenceCount} {presenceCount === 1 ? 'persona enfocada' : 'personas enfocadas'}</Text>
       </TouchableOpacity>
+
+      <TouchableOpacity 
+        style={styles.historyButton} 
+        onPress={() => router.push('/history')}
+      >
+        <Text style={styles.historyText}>Historial</Text>
+      </TouchableOpacity>
       
       <TouchableOpacity 
         style={styles.profileButton} 
@@ -183,6 +190,20 @@ const styles = StyleSheet.create({
     borderRadius: 20,
   },
   profileText: {
+    color: '#aaa',
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  historyButton: {
+    position: 'absolute',
+    top: 60,
+    left: 20,
+    backgroundColor: 'rgba(255,255,255,0.1)',
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    borderRadius: 20,
+  },
+  historyText: {
     color: '#aaa',
     fontSize: 14,
     fontWeight: '600',
