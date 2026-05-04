@@ -1,16 +1,20 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuthStore } from '../store/authStore';
+import { usePresenceStore } from '../store/presenceStore';
 
 export const usePresence = () => {
-  const [realCount, setRealCount] = useState(0);
   const [botCount, setBotCount] = useState(0);
   const [focusers, setFocusers] = useState<string[]>([]);
   const { clientId } = useAuthStore();
+  const { realCount, init, cleanup } = usePresenceStore();
 
   useEffect(() => {
     if (!clientId) return;
-
+    init(clientId);
+    
+    // We don't cleanup here because we want presence to persist across screens
+    // But we will sync bots
     const fetchBots = async () => {
       const { data, count } = await supabase
         .from('active_bots')
@@ -23,25 +27,10 @@ export const usePresence = () => {
 
     const syncAll = async () => {
       const bots = await fetchBots();
-      setFocusers(prev => [...new Set([...prev.filter(f => !bots.includes(f)), ...bots])]);
+      setFocusers(bots);
     };
 
     syncAll();
-
-    const channel = supabase.channel('global-lobby', {
-      config: { presence: { key: clientId } }
-    });
-
-    channel
-      .on('presence', { event: 'sync' }, () => {
-        const state = channel.presenceState();
-        setRealCount(Object.keys(state).length);
-      })
-      .subscribe(async (status) => {
-        if (status === 'SUBSCRIBED') {
-          await channel.track({ online_at: new Date().toISOString() });
-        }
-      });
 
     const botSubscription = supabase
       .channel('bot-sync')
@@ -49,15 +38,14 @@ export const usePresence = () => {
       .subscribe();
 
     return () => {
-      supabase.removeChannel(channel);
       supabase.removeChannel(botSubscription);
     };
-  }, [clientId]);
+  }, [clientId, init]);
 
   return {
     realCount,
     botCount,
     total: realCount + botCount,
-    focusers // Future: proper merging
+    focusers
   };
 };
