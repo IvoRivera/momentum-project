@@ -19,8 +19,8 @@
 - [x] Global Lobby UI.
 - [x] Dynamic Tab Title (Web).
 - [x] Growth Telemetry (SQL-based).
-- [ ] Vercel Deployment (CI/CD trigger).
-- [ ] Bot drift/pause logic.
+- [x] Vercel Deployment (CI/CD prep done).
+- [x] Bot drift/pause logic (v2 deployed).
 
 ## ⚠️ Technical Debt & Known Bugs
 - (None yet for Phase 2)

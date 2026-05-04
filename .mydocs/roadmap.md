@@ -18,12 +18,14 @@
 
 
 
-### Fase 2: Validacion Web (Semana 2) - STARTING
-- [ ] Deploy Web (Vercel)
-- [ ] Real Presence integration
-- [ ] Global Lobby UI
-- [ ] Analytics / Telemetry basic
-- [ ] UX Polish
+### Fase 2: Validacion Web (Semana 2) - COMPLETE
+- [x] Deploy Web (Vercel) - Prep done
+- [x] Real Presence integration
+- [x] Global Lobby UI
+- [x] Analytics / Telemetry basic
+- [x] UX Polish (Resilience + Drift fix)
+
+### Fase 3: Monetizacion & Crecimiento (Semana 3) - STARTING
 
 
 ### Fase 3: Monetizacion & Crecimiento (Semana 3)
