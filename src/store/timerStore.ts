@@ -1,5 +1,7 @@
 import { create } from 'zustand';
 import { supabase } from '../lib/supabase';
+import { logEvent } from '../lib/telemetry';
+import { useAuthStore } from './authStore';
 
 interface TimerState {
   elapsed: number;
@@ -33,6 +35,7 @@ export const useTimerStore = create<TimerState>((set, get) => ({
         startTime: new Date(data.started_at).getTime(),
         elapsed: 0 
       });
+      logEvent(clientId, 'session_start');
     }
   },
 
@@ -62,11 +65,17 @@ export const useTimerStore = create<TimerState>((set, get) => ({
 
   stopTimer: async () => {
     const { sessionId, elapsed } = get();
+    const clientId = useAuthStore.getState().clientId;
+
     if (sessionId) {
       await supabase
         .from('sessions')
         .update({ status: 'completed', duration_seconds: elapsed, ended_at: new Date().toISOString() })
         .eq('id', sessionId);
+      
+      if (clientId) {
+        logEvent(clientId, 'session_complete', { duration: elapsed });
+      }
     }
     set({ isActive: false, sessionId: null, startTime: null });
   },

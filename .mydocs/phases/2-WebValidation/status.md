@@ -16,7 +16,8 @@
 - [x] Phase 2 Plan established (aligned with **CONTEXT.md**).
 - [x] Web build verified locally + Vercel config added.
 - [x] Real presence count integration (`usePresence` hook).
-- [ ] Global Lobby UI.
+- [x] Global Lobby UI.
+- [x] Dynamic Tab Title (Web).
 - [ ] Vercel Deployment (CI/CD trigger).
 - [ ] Bot drift/pause logic.
 

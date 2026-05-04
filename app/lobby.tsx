@@ -2,10 +2,17 @@ import React from 'react';
 import { StyleSheet, Text, View, FlatList, TouchableOpacity } from 'react-native';
 import { useRouter } from 'expo-router';
 import { usePresence } from '../src/hooks/usePresence';
+import { logEvent } from '../src/lib/telemetry';
+import { useAuthStore } from '../src/store/authStore';
 
 export default function LobbyScreen() {
   const router = useRouter();
   const { focusers, total } = usePresence();
+  const { clientId } = useAuthStore();
+
+  React.useEffect(() => {
+    if (clientId) logEvent(clientId, 'lobby_view');
+  }, [clientId]);
 
   return (
     <View style={styles.container}>
