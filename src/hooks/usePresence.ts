@@ -4,7 +4,7 @@ import { usePresenceStore } from '../store/presenceStore';
 
 export const usePresence = () => {
   const { clientId } = useAuthStore();
-  const { realCount, botCount, focusers, init } = usePresenceStore();
+  const { realCount, botCount, realFocusers, botFocusers, init } = usePresenceStore();
 
   useEffect(() => {
     if (clientId) {
@@ -16,6 +16,6 @@ export const usePresence = () => {
     realCount,
     botCount,
     total: realCount + botCount,
-    focusers
+    focusers: [...realFocusers, ...botFocusers]
   };
 };

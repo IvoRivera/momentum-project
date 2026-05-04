@@ -27,14 +27,17 @@ export default function LobbyScreen() {
 
       <FlatList
         data={focusers}
-        keyExtractor={(item) => item}
+        keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
           <View style={styles.focuserCard}>
             <View style={styles.avatarPlaceholder} />
-            <View>
-              <Text style={styles.focuserName}>{item}</Text>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.focuserName}>{item.name}</Text>
               <Text style={styles.focuserStatus}>Enfocado en Momentum</Text>
             </View>
+            <Text style={styles.timerDisplay}>
+              {item.elapsed ? `${Math.floor(item.elapsed / 60)}:${(item.elapsed % 60).toString().padStart(2, '0')}` : '0:00'}
+            </Text>
           </View>
         )}
         contentContainerStyle={styles.listContent}
@@ -100,4 +103,10 @@ const styles = StyleSheet.create({
     color: '#666',
     fontSize: 12,
   },
+  timerDisplay: {
+    color: '#4ade80',
+    fontSize: 18,
+    fontWeight: '700',
+    fontVariant: ['tabular-nums'],
+  }
 });

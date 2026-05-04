@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { supabase } from '../lib/supabase';
 import { logEvent } from '../lib/telemetry';
 import { useAuthStore } from './authStore';
+import { usePresenceStore } from './presenceStore';
 
 interface TimerState {
   elapsed: number;
@@ -87,7 +88,12 @@ export const useTimerStore = create<TimerState>((set, get) => ({
     const newElapsed = Math.floor((Date.now() - startTime) / 1000);
     set({ elapsed: newElapsed });
 
-    // Heartbeat every 60 seconds (approx)
+    // Sync Presence every 5 seconds (approx) for lobby visibility
+    if (newElapsed % 5 === 0) {
+      usePresenceStore.getState().updatePresence({ elapsed: newElapsed });
+    }
+
+    // Heartbeat every 60 seconds (approx) to DB
     if (sessionId && newElapsed % 60 === 0 && newElapsed > 0) {
       supabase
         .from('sessions')

@@ -11,5 +11,7 @@ Historical record of bugs discovered and fixed.
 | 005 | 2026-05-04 | [P0] | Runtime crash on Web: SecureStore not found | FIXED | `ed119bf` |
 | 006 | 2026-05-04 | [P0] | Timer cannot be paused/stopped | FIXED | `d693528` |
 | 007 | 2026-05-04 | [P0] | Lobby crash: presence callback after subscribe | FIXED | `a8c4ba5` |
-| 008 | 2026-05-04 | [P0] | Lobby crash: bot-sync callback after subscribe | OPEN | - |
-| 009 | 2026-05-04 | [P0] | Security: RLS policies allow unauthorized read/write | OPEN | - |
+| 008 | 2026-05-04 | [P0] | Lobby crash: bot-sync callback after subscribe | FIXED | `f36f711` |
+| 009 | 2026-05-04 | [P0] | Security: RLS policies allow unauthorized read/write | FIXED | `Migration` |
+| 010 | 2026-05-04 | [P0] | Cannot start/sync timer due to strict RLS | OPEN | - |
+| 011 | 2026-05-04 | [P1] | Lobby presence missing 'elapsed' time data | OPEN | - |

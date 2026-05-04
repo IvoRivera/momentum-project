@@ -5,10 +5,12 @@ import { supabase } from '../lib/supabase';
 interface PresenceState {
   realCount: number;
   botCount: number;
-  focusers: string[];
+  realFocusers: { id: string; name: string; elapsed?: number }[];
+  botFocusers: { id: string; name: string; elapsed?: number }[];
   channel: RealtimeChannel | null;
   botChannel: RealtimeChannel | null;
   init: (clientId: string) => void;
+  updatePresence: (data: any) => Promise<void>;
   syncBots: () => Promise<void>;
   cleanup: () => void;
 }
@@ -16,17 +18,28 @@ interface PresenceState {
 export const usePresenceStore = create<PresenceState>((set, get) => ({
   realCount: 0,
   botCount: 0,
-  focusers: [],
+  realFocusers: [],
+  botFocusers: [],
   channel: null,
   botChannel: null,
+
+  updatePresence: async (data: any) => {
+    const { channel } = get();
+    if (channel) {
+      await channel.track(data);
+    }
+  },
 
   syncBots: async () => {
     const { data, count } = await supabase
       .from('active_bots')
-      .select('alias', { count: 'exact' })
+      .select('id, alias, elapsed_seconds')
       .eq('status', 'active');
     
-    set({ botCount: count || 0, focusers: data?.map(b => b.alias) || [] });
+    set({ 
+      botCount: count || 0, 
+      botFocusers: data?.map(b => ({ id: b.id, name: b.alias, elapsed: b.elapsed_seconds })) || [] 
+    });
   },
 
   init: (clientId: string) => {
@@ -41,7 +54,16 @@ export const usePresenceStore = create<PresenceState>((set, get) => ({
     channel
       .on('presence', { event: 'sync' }, () => {
         const state = channel.presenceState();
-        set({ realCount: Object.keys(state).length });
+        const realUsers = Object.entries(state).map(([id, presences]) => {
+          const pres = presences[0] as any;
+          return {
+            id,
+            name: `User ${id.slice(0, 4)}`,
+            elapsed: pres.elapsed
+          };
+        });
+        
+        set({ realCount: realUsers.length, realFocusers: realUsers });
       })
       .subscribe(async (status) => {
         if (status === 'SUBSCRIBED') {
