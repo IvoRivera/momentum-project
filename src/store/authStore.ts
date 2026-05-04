@@ -17,16 +17,36 @@ interface AuthState {
   setPremium: (isPremium: boolean) => void;
 }
 
-const ANIMALS_ES = ['Carpincho', 'Ajolote', 'Mapache', 'Pato', 'Gato', 'Perro', 'Llama', 'Dino'];
-const ADJECTIVES_ES = ['Gritón', 'Elegante', 'Ansioso', 'Enojado', 'Relajado', 'Loco', 'Serio', 'Programador'];
+const ANIMALS_ES = [
+  'Carpincho', 'Ajolote', 'Mapache', 'Pato', 'Gato', 'Perro', 'Llama', 'Dino', 
+  'Pingüino', 'Panda', 'Zorro', 'Oso', 'Koala', 'Cuy', 'Ganso'
+];
+const ADJECTIVES_ES = [
+  'Gritón', 'Elegante', 'Ansioso', 'Enojado', 'Relajado', 'Loco', 'Serio', 
+  'Programador', 'Galáctico', 'Místico', 'Veloz', 'Dormilón', 'Curioso'
+];
 
-const ANIMALS_EN = ['Capybara', 'Axolotl', 'Raccoon', 'Duck', 'Cat', 'Dog', 'Llama', 'Dino'];
-const ADJECTIVES_EN = ['Screaming', 'Fancy', 'Anxious', 'Angry', 'Chill', 'Wild', 'Serious', 'Coder'];
+const ANIMALS_EN = [
+  'Capybara', 'Axolotl', 'Raccoon', 'Duck', 'Cat', 'Dog', 'Llama', 'Dino', 
+  'Penguin', 'Panda', 'Fox', 'Bear', 'Koala', 'Guinea Pig', 'Goose'
+];
+const ADJECTIVES_EN = [
+  'Screaming', 'Fancy', 'Anxious', 'Angry', 'Chill', 'Wild', 'Serious', 
+  'Coder', 'Galactic', 'Mystic', 'Fast', 'Sleepy', 'Curious'
+];
 
 const generateName = () => {
-  const isSpanish = true; // TODO: Detection logic
-  const animalIdx = Math.floor(Math.random() * ANIMALS_ES.length);
-  const adjIdx = Math.floor(Math.random() * ADJECTIVES_ES.length);
+  let isSpanish = true;
+  if (Platform.OS === 'web') {
+    isSpanish = navigator.language.startsWith('es');
+  } else {
+    // In React Native, without expo-localization, we can check I18nManager or just default to ES for this project context
+    // Defaulting to ES as per ADR (LatAm context)
+    isSpanish = true; 
+  }
+  
+  const animalIdx = Math.floor(Math.random() * (isSpanish ? ANIMALS_ES.length : ANIMALS_EN.length));
+  const adjIdx = Math.floor(Math.random() * (isSpanish ? ADJECTIVES_ES.length : ADJECTIVES_EN.length));
 
   if (isSpanish) {
     return `${ANIMALS_ES[animalIdx]} ${ADJECTIVES_ES[adjIdx]}`;
