@@ -8,8 +8,9 @@
 
 Maintaining the high-level project narrative and alignment.
 
-## 1. Roadmap Sync
+## 1. Roadmap & PRD Sync
 - **[.mydocs/roadmap.md]**: Update checkboxes `[x]` for high-level progress.
+- **[mometum-app-PRD.md]**: Update "Technical Architecture" if new core logic (Singletons, Bots, etc) implemented.
 
 ## 2. Project Status Sync
 - **[.mydocs/project_status.md]**: Update after each task or iteration.

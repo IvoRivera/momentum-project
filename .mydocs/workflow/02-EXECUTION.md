@@ -8,10 +8,13 @@ Systematic flow for task execution and atomic logging.
 
 ## 1. Task Execution
 - Pick next priority task from **[.mydocs/phases/<current-phase>/plan.md]**.
+- Verify logic against **[.mydocs/phases/<current-phase>/spec.md]**.
 - Implement code changes following established architecture.
+- **Rule (Atomic Logic):** No more than 1-2 files per commit. Keep changes focused.
 
 ## 2. Atomic Git Commits
 - Commit after every functional sub-task or task completion.
+- **Mandatory:** Max 2 files per commit. If > 2 files, split into separate logic steps.
 - Format: `type(scope): concise description`.
   - `feat`: New functionality.
   - `debt`: Technical debt cleanup.

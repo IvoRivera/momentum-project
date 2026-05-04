@@ -16,7 +16,7 @@ Workflow for defining and refining features before execution.
 
 ## 3. Decision Log
 - **Rule:** Create at least one ADR per major Task [P0/P1] to document architecture.
-- Use **[docs/adr/]**. Number sequentially (`0001-slug.md`).
+- Use **[.mydocs/adr/]**. Number sequentially (`0001-slug.md`).
 
 ## 4. Phase Planning
 - Break large features into vertical slices (Tasks).

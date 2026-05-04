@@ -1,7 +1,7 @@
 # Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
 
 # .mydocs is the documentation directory
-.mydocs/
+# (Commit it to keep sync)
 .env
 
 # dependencies
