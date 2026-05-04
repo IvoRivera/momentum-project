@@ -1,5 +1,9 @@
 # Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
 
+# .mydocs is the documentation directory
+.mydocs/
+.env
+
 # dependencies
 node_modules/
 
