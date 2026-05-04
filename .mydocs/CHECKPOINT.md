@@ -1,18 +1,19 @@
-# Checkpoint: End of Phase 2.5
+# Session Checkpoint: Phase 4 Completion & Web Fix
 
 ## Objective
-Finalize visual polish and stability of the Presence system.
+- Complete Phase 4 (Engagement & Identity).
+- Fix a critical web bundling error (`import.meta` SyntaxError).
 
 ## Status
-- **UI:** Lobby cards refactored with Glassmorphism and Stagger animations.
-- **Resilience:** Multi-session leak fixed via `UNIQUE` constraint on `client_id`.
-- **Telemetry:** Basic event flow verified.
+- **Phase 4**: All primary tasks (Identity, Social UI, Momentum Shield, Mobile UX) implemented and committed.
+- **Web Fix**: `babel.config.js` updated with `unstable_transformImportMeta: true` to support Zustand 5. Metro rebuilt successfully (1138 modules).
+- **Environment**: `newArchEnabled` set to `false` in `app.json` to stabilize web bundling.
 
-## The Next 3 Steps (Phase 3 Start)
-1. **Auth Infrastructure:** Setup `src/hooks/useAuth.ts` to handle conversion from Anonymous to Email.
-2. **Session Persistence (Post-Auth):** Ensure existing sessions merge correctly when user signs in.
-3. **History View:** Create `app/history.tsx` (Premium Editorial layout).
+## The Next 3 Steps
+1. **Verification**: Confirm with user if `localhost:8081` renders correctly and the `import.meta` error is gone.
+2. **Phase 5 Kickoff**: Start planning **Phase 5: Refinement & Scaling** (Group challenges, Leaderboards).
+3. **Identity Sync**: Implement syncing `totalPoints` from local store to Supabase `users.metadata` (currently [P2] tech debt).
 
 ## Gotchas
-- `expo-blur` added. Requires `npx expo start` to test (some emulators might struggle).
-- `sessions` table now has `UNIQUE(client_id)`. `upsert` MUST include `onConflict: 'client_id'`.
+- `zustand/middleware` in version 5 uses ESM syntax that requires Babel transformation for web compatibility in Expo.
+- `newArchEnabled: true` was disabled to resolve a blank page issue on web; verify impact on native performance in next session.
