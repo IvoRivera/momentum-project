@@ -18,3 +18,4 @@ Historical record of bugs discovered and fixed.
 | 012 | 2026-05-04 | [P2] | Bot count exceeding desired limit (1-3) | FIXED | `85d5e5e` |
 | 013 | 2026-05-04 | [P2] | Bot timers are static between syncs | FIXED | `85d5e5e` |
 | 014 | 2026-05-04 | [P1] | Multi-tab focus creates duplicate presence entries | FIXED | `Migration` |
+| 015 | 2026-05-04 | [P2] | 'item.elapsed' is possibly 'undefined' in Lobby | FIXED | `fe0151f` |
