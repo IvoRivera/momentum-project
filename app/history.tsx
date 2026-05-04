@@ -3,12 +3,14 @@ import { StyleSheet, Text, View, FlatList, TouchableOpacity, ActivityIndicator }
 import { useRouter } from 'expo-router';
 import { supabase } from '../src/lib/supabase';
 import { useAuthStore } from '../src/store/authStore';
+import { useTimerStore } from '../src/store/timerStore';
 import { BlurView } from 'expo-blur';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
 export default function HistoryScreen() {
   const router = useRouter();
   const { clientId, user } = useAuthStore();
+  const { totalPoints } = useTimerStore();
   const [sessions, setSessions] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -60,7 +62,12 @@ export default function HistoryScreen() {
         </TouchableOpacity>
         <View>
           <Text style={styles.title}>Tu Momentum</Text>
-          <Text style={styles.subtitle}>{sessions.length} sesiones registradas</Text>
+          <View style={styles.statRow}>
+            <Text style={styles.subtitle}>{sessions.length} sesiones</Text>
+            <View style={styles.pointsBadge}>
+              <Text style={styles.pointsTotal}>✦ {totalPoints}</Text>
+            </View>
+          </View>
         </View>
       </View>
 
@@ -135,6 +142,25 @@ const styles = StyleSheet.create({
   subtitle: {
     color: '#666',
     fontSize: 14,
+    marginRight: 10,
+  },
+  statRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 4,
+  },
+  pointsBadge: {
+    backgroundColor: 'rgba(74, 222, 128, 0.1)',
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: 'rgba(74, 222, 128, 0.2)',
+  },
+  pointsTotal: {
+    color: '#4ade80',
+    fontSize: 12,
+    fontWeight: '800',
   },
   centered: {
     flex: 1,

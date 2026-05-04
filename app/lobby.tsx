@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { usePresence } from '../src/hooks/usePresence';
 import { logEvent } from '../src/lib/telemetry';
 import { useAuthStore } from '../src/store/authStore';
+import { useTimerStore } from '../src/store/timerStore';
 import { BlurView } from 'expo-blur';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
@@ -11,6 +12,7 @@ export default function LobbyScreen() {
   const router = useRouter();
   const { focusers, total } = usePresence();
   const { clientId } = useAuthStore();
+  const { totalPoints, shieldCharges } = useTimerStore();
 
   React.useEffect(() => {
     if (clientId) logEvent(clientId, 'lobby_view');
@@ -22,9 +24,17 @@ export default function LobbyScreen() {
         <TouchableOpacity onPress={() => router.back()} style={styles.backButtonContainer}>
           <Text style={styles.backButton}>←</Text>
         </TouchableOpacity>
-        <View>
+        <View style={{ flex: 1 }}>
           <Text style={styles.title}>Lobby Global</Text>
           <Text style={styles.subtitle}>{total} Focusers activos</Text>
+        </View>
+        <View style={styles.headerStats}>
+          <View style={styles.pointsBadge}>
+            <Text style={styles.pointsTotal}>✦ {totalPoints}</Text>
+          </View>
+          <View style={[styles.shieldBadge, shieldCharges === 0 && { opacity: 0.3 }]}>
+            <Text style={styles.shieldText}>🛡️ {shieldCharges}</Text>
+          </View>
         </View>
       </View>
 
@@ -99,6 +109,36 @@ const styles = StyleSheet.create({
     color: '#666',
     fontSize: 14,
     fontWeight: '500',
+  },
+  headerStats: {
+    alignItems: 'flex-end',
+    gap: 4,
+  },
+  pointsBadge: {
+    backgroundColor: 'rgba(74, 222, 128, 0.1)',
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: 'rgba(74, 222, 128, 0.2)',
+  },
+  pointsTotal: {
+    color: '#4ade80',
+    fontSize: 12,
+    fontWeight: '800',
+  },
+  shieldBadge: {
+    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: 'rgba(59, 130, 246, 0.2)',
+  },
+  shieldText: {
+    color: '#3b82f6',
+    fontSize: 12,
+    fontWeight: '800',
   },
   listContent: {
     paddingHorizontal: 20,
