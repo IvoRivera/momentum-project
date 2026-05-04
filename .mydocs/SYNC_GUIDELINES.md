@@ -1,0 +1,21 @@
+# Sync Guidelines (Project State & Roadmap)
+
+Maintaining the high-level project narrative and alignment.
+
+## 1. Roadmap Sync
+- **[.mydocs/roadmap.md]**: Update checkboxes `[x]` for high-level progress.
+
+## 2. Project Status Sync
+- **[.mydocs/project_status.md]**: Update after each task or iteration.
+- Move items from **Technical Debt** to **Features** as they are resolved.
+- Maintain accurate **Known Bugs** list.
+
+## 3. Phase Integrity
+- **[.mydocs/phases/<current-phase>/status.md]**: Sync with implementation reality.
+- **[.mydocs/phases/<current-phase>/SUMMARY.md]**: Generate upon phase completion.
+
+## 4. Final Reporting
+- Always report:
+  - 1. Files modified.
+  - 2. Git commit hash (if available) or message.
+  - 3. Next steps.

@@ -1,0 +1,25 @@
+# Execution & Tracking Guidelines (Coding & Implementation)
+
+Systematic flow for task execution and atomic logging.
+
+## 1. Task Execution
+- Pick next priority task from **[.mydocs/phases/<current-phase>/plan.md]**.
+- Implement code changes following established architecture.
+
+## 2. Atomic Git Commits
+- Commit after every functional sub-task or task completion.
+- Format: `type(scope): concise description` (e.g., `feat(timer): implement Date.now diffing`).
+- Never batch multiple unrelated features in one commit.
+
+## 3. Modification Log
+- Maintain **[.mydocs/phases/<current-phase>/status.md]**.
+- For every task finished:
+  - List files changed + concise "why".
+  - Record verification results (UI screenshots, logs, console output).
+
+## 4. Technical Debt Identification
+- If a shortcut is taken, record it immediately in **status.md** and **project_status.md**.
+
+## 5. Verification
+- Run build/test to ensure no regressions.
+- Cross-reference code with PRD principles.
