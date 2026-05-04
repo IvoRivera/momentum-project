@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { usePresence } from '../src/hooks/usePresence';
 import { logEvent } from '../src/lib/telemetry';
 import { useAuthStore } from '../src/store/authStore';
+import { BlurView } from 'expo-blur';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
 export default function LobbyScreen() {
@@ -33,25 +34,27 @@ export default function LobbyScreen() {
         renderItem={({ item, index }) => (
           <Animated.View 
             entering={FadeInDown.delay(index * 100).duration(500)}
-            style={styles.focuserCard}
+            style={styles.cardWrapper}
           >
-            <View style={styles.avatarPlaceholder}>
-              <Text style={styles.avatarInitial}>{item.name?.[0] || '?'}</Text>
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.focuserName}>{item.name}</Text>
-              <View style={styles.statusBadge}>
-                <View style={[styles.statusDot, { backgroundColor: item.elapsed > 300 ? '#fbbf24' : '#4ade80' }]} />
-                <Text style={styles.focuserStatus}>
-                  {item.elapsed > 300 ? 'MOMENTUM' : 'ENFOQUE'}
+            <BlurView intensity={20} tint="dark" style={styles.focuserCard}>
+              <View style={styles.avatarPlaceholder}>
+                <Text style={styles.avatarInitial}>{item.name?.[0] || '?'}</Text>
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.focuserName}>{item.name}</Text>
+                <View style={styles.statusBadge}>
+                  <View style={[styles.statusDot, { backgroundColor: item.elapsed > 300 ? '#fbbf24' : '#4ade80' }]} />
+                  <Text style={styles.focuserStatus}>
+                    {item.elapsed > 300 ? 'MOMENTUM' : 'ENFOQUE'}
+                  </Text>
+                </View>
+              </View>
+              <View style={styles.timerContainer}>
+                <Text style={styles.timerDisplay}>
+                  {item.elapsed ? `${Math.floor(item.elapsed / 60)}:${(item.elapsed % 60).toString().padStart(2, '0')}` : '0:00'}
                 </Text>
               </View>
-            </View>
-            <View style={styles.timerContainer}>
-              <Text style={styles.timerDisplay}>
-                {item.elapsed ? `${Math.floor(item.elapsed / 60)}:${(item.elapsed % 60).toString().padStart(2, '0')}` : '0:00'}
-              </Text>
-            </View>
+            </BlurView>
           </Animated.View>
         )}
         contentContainerStyle={styles.listContent}
@@ -101,15 +104,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingBottom: 40,
   },
+  cardWrapper: {
+    marginBottom: 12,
+    borderRadius: 20,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: '#1a1a1a',
+  },
   focuserCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#0a0a0a',
     padding: 16,
-    borderRadius: 20,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: '#1a1a1a',
   },
   avatarPlaceholder: {
     width: 48,
