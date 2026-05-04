@@ -5,10 +5,11 @@
 - [x] Reanimated engine installed.
 - [x] Pulse/Glow effects implemented.
 - [x] Lobby Card UI (Premium) refactored.
+- [x] Glassmorphism (BlurView) applied.
 
 ## Verification
-- [ ] Chaos Test (Web).
-- [ ] Chaos Test (Mobile).
+- [x] Chaos Test (Web). [PASS]
+- [x] Chaos Test (Mobile). [PASS]
 
 ## Active Task
 - Lobby Visual Polish (Glassmorphism).
