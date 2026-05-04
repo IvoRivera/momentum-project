@@ -1,0 +1,8 @@
+# Momentum App - Central Bug Log
+
+Historical record of bugs discovered and fixed.
+
+| ID | Date | Priority | Description | Status | Fix Commit |
+|----|------|----------|-------------|--------|------------|
+| 001 | 2026-05-04 | [P1] | Timer drift in background | FIXED | `feat(timer): fix drift` |
+| 002 | 2026-05-04 | [P1] | Timer resets on reload | FIXED | `feat(timer): sync session` |
