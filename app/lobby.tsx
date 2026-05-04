@@ -43,9 +43,9 @@ export default function LobbyScreen() {
               <View style={{ flex: 1 }}>
                 <Text style={styles.focuserName}>{item.name}</Text>
                 <View style={styles.statusBadge}>
-                  <View style={[styles.statusDot, { backgroundColor: item.elapsed > 300 ? '#fbbf24' : '#4ade80' }]} />
+                  <View style={[styles.statusDot, { backgroundColor: (item.elapsed ?? 0) > 300 ? '#fbbf24' : '#4ade80' }]} />
                   <Text style={styles.focuserStatus}>
-                    {item.elapsed > 300 ? 'MOMENTUM' : 'ENFOQUE'}
+                    {(item.elapsed ?? 0) > 300 ? 'MOMENTUM' : 'ENFOQUE'}
                   </Text>
                 </View>
               </View>
