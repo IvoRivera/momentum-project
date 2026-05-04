@@ -24,7 +24,7 @@ export default function TimerScreen() {
   const router = useRouter();
   const { signOut } = useAuth();
   const [authVisible, setAuthVisible] = React.useState(false);
-  const { elapsed, isActive, startTimer, stopTimer, tick, syncSession } = useTimerStore();
+  const { elapsed, isActive, isGhosting, startTimer, stopTimer, tick, syncSession } = useTimerStore();
   const { clientId, user, initialize: initAuth } = useAuthStore();
   const { total: presenceCount } = usePresence();
   
@@ -47,6 +47,7 @@ export default function TimerScreen() {
 
   const animatedButtonStyle = useAnimatedStyle(() => ({
     transform: [{ scale: scale.value }],
+    opacity: withTiming(isGhosting ? 0.3 : 1),
     shadowOpacity: withTiming(isActive ? 0.5 : 0),
     shadowRadius: withTiming(isActive ? 20 : 0),
     shadowColor: interpolateColor(
@@ -108,7 +109,13 @@ export default function TimerScreen() {
   const isMomentumReached = elapsed >= 300;
 
   return (
-    <View style={[styles.container, isMomentumReached && styles.containerReached]}>
+    <View 
+      style={[styles.container, isMomentumReached && styles.containerReached]}
+      onStartShouldSetResponder={() => {
+        useTimerStore.getState().registerInteraction();
+        return false; // Don't block children
+      }}
+    >
       <TouchableOpacity 
         style={styles.presenceContainer} 
         onPress={() => router.push('/lobby')}

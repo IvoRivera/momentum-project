@@ -9,11 +9,14 @@ interface TimerState {
   isActive: boolean;
   sessionId: string | null;
   startTime: number | null;
+  isGhosting: boolean;
+  lastInteraction: number;
   startTimer: (clientId: string) => Promise<void>;
   stopTimer: () => Promise<void>;
   tick: (clientId: string) => void;
   syncSession: (clientId: string) => Promise<void>;
   resetTimer: () => void;
+  registerInteraction: () => void;
 }
 
 export const useTimerStore = create<TimerState>((set, get) => ({
@@ -21,6 +24,8 @@ export const useTimerStore = create<TimerState>((set, get) => ({
   isActive: false,
   sessionId: null,
   startTime: null,
+  lastInteraction: Date.now(),
+  registerInteraction: () => set({ lastInteraction: Date.now() }),
 
   startTimer: async (clientId: string) => {
     const { data, error } = await supabase
@@ -86,7 +91,12 @@ export const useTimerStore = create<TimerState>((set, get) => ({
     if (!isActive || !startTime) return;
 
     const newElapsed = Math.floor((Date.now() - startTime) / 1000);
-    set({ elapsed: newElapsed });
+    const inactiveSeconds = Math.floor((Date.now() - get().lastInteraction) / 1000);
+    
+    set({ 
+      elapsed: newElapsed,
+      isGhosting: inactiveSeconds > 7200 // 2 hours
+    });
 
     // Sync Presence every 5 seconds (approx) for lobby visibility
     if (newElapsed % 5 === 0) {
