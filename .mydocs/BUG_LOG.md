@@ -7,4 +7,5 @@ Historical record of bugs discovered and fixed.
 | 001 | 2026-05-04 | [P1] | Timer drift in background | FIXED | `feat(timer): fix drift` |
 | 002 | 2026-05-04 | [P1] | Timer resets on reload | FIXED | `feat(timer): sync session` |
 | 003 | 2026-05-04 | [P1] | Deno linting errors in Edge Function | FIXED | `c2c954c` |
-| 004 | 2026-05-04 | [P0] | Web build failing: missing babel-preset-expo | OPEN | - |
+| 004 | 2026-05-04 | [P0] | Web build failing: missing babel-preset-expo | FIXED | `9771c7e` |
+| 005 | 2026-05-04 | [P0] | Runtime crash on Web: SecureStore not found | OPEN | - |
