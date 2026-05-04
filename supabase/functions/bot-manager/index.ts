@@ -20,8 +20,9 @@ Deno.serve(async (req: Request) => {
     const { data: bots } = await supabase.from("active_bots").select("*");
     const currentBots = bots ?? [];
 
-    // 2. Logic: target between 3 and 7 focusers total
-    let targetBotCount = Math.max(3, 7 - totalReal);
+    // 2. Logic: target between 1 and 3 focusers total (bots + real)
+    // If real users > 3, we don't need bots.
+    let targetBotCount = Math.max(0, 3 - totalReal);
     
     // 3. Update existing bots organically
     for (const bot of currentBots) {

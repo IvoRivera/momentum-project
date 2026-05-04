@@ -12,8 +12,11 @@ interface PresenceState {
   init: (clientId: string) => void;
   updatePresence: (data: any) => Promise<void>;
   syncBots: () => Promise<void>;
+  tickBots: () => void;
   cleanup: () => void;
 }
+
+let botTickInterval: NodeJS.Timeout;
 
 export const usePresenceStore = create<PresenceState>((set, get) => ({
   realCount: 0,
@@ -81,6 +84,22 @@ export const usePresenceStore = create<PresenceState>((set, get) => ({
 
     get().syncBots();
     set({ channel });
+
+    if (!botTickInterval) {
+      botTickInterval = setInterval(() => get().tickBots(), 1000);
+    }
+  },
+
+  tickBots: () => {
+    const { botFocusers } = get();
+    if (botFocusers.length === 0) return;
+    
+    set({
+      botFocusers: botFocusers.map(b => ({
+        ...b,
+        elapsed: (b.elapsed || 0) + 1
+      }))
+    });
   },
 
   cleanup: () => {

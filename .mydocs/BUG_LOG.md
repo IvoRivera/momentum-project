@@ -13,5 +13,7 @@ Historical record of bugs discovered and fixed.
 | 007 | 2026-05-04 | [P0] | Lobby crash: presence callback after subscribe | FIXED | `a8c4ba5` |
 | 008 | 2026-05-04 | [P0] | Lobby crash: bot-sync callback after subscribe | FIXED | `f36f711` |
 | 009 | 2026-05-04 | [P0] | Security: RLS policies allow unauthorized read/write | FIXED | `Migration` |
-| 010 | 2026-05-04 | [P0] | Cannot start/sync timer due to strict RLS | OPEN | - |
-| 011 | 2026-05-04 | [P1] | Lobby presence missing 'elapsed' time data | OPEN | - |
+| 010 | 2026-05-04 | [P0] | Cannot start/sync timer due to strict RLS | FIXED | `e182b09` |
+| 011 | 2026-05-04 | [P1] | Lobby presence missing 'elapsed' time data | FIXED | `e182b09` |
+| 012 | 2026-05-04 | [P2] | Bot count exceeding desired limit (1-3) | OPEN | - |
+| 013 | 2026-05-04 | [P2] | Bot timers are static between syncs | OPEN | - |
