@@ -9,7 +9,7 @@ interface PresenceState {
   botFocusers: { id: string; name: string; elapsed?: number }[];
   channel: RealtimeChannel | null;
   botChannel: RealtimeChannel | null;
-  init: (clientId: string) => void;
+  init: (clientId: string, name: string) => void;
   updatePresence: (data: any) => Promise<void>;
   syncBots: () => Promise<void>;
   tickBots: () => void;
@@ -45,7 +45,7 @@ export const usePresenceStore = create<PresenceState>((set, get) => ({
     });
   },
 
-  init: (clientId: string) => {
+  init: (clientId: string, name: string) => {
     const { channel: existing, botChannel: existingBot } = get();
     if (existing) return;
 
@@ -61,7 +61,7 @@ export const usePresenceStore = create<PresenceState>((set, get) => ({
           const pres = presences[0] as any;
           return {
             id,
-            name: `User ${id.slice(0, 4)}`,
+            name: pres.name || `User ${id.slice(0, 4)}`,
             elapsed: pres.elapsed
           };
         });
@@ -70,7 +70,10 @@ export const usePresenceStore = create<PresenceState>((set, get) => ({
       })
       .subscribe(async (status) => {
         if (status === 'SUBSCRIBED') {
-          await channel.track({ online_at: new Date().toISOString() });
+          await channel.track({ 
+            name,
+            online_at: new Date().toISOString() 
+          });
         }
       });
 

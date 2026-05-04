@@ -12,7 +12,9 @@ import Animated, {
   withTiming, 
   withSequence,
   useSharedValue,
-  interpolateColor
+  interpolateColor,
+  FadeInDown,
+  FadeOutUp
 } from 'react-native-reanimated';
 
 import { AuthModal } from '../src/components/AuthModal';
@@ -35,10 +37,17 @@ export default function TimerScreen() {
     }
   }, [shouldShowPaywall]);
   const { elapsed, isActive, isGhosting, startTimer, stopTimer, tick, syncSession } = useTimerStore();
-  const { clientId, user, initialize: initAuth } = useAuthStore();
+  const { clientId, anonName, user, initialize: initAuth } = useAuthStore();
   const { total: presenceCount } = usePresence();
-  
-  const scale = useSharedValue(1);
+  const [showWelcome, setShowWelcome] = React.useState(false);
+
+  useEffect(() => {
+    if (anonName && !user) {
+      setShowWelcome(true);
+      const timer = setTimeout(() => setShowWelcome(false), 5000);
+      return () => clearTimeout(timer);
+    }
+  }, [anonName, user]);
 
   useEffect(() => {
     if (isActive) {
@@ -126,6 +135,11 @@ export default function TimerScreen() {
         return false; // Don't block children
       }}
     >
+      {showWelcome && (
+        <Animated.View entering={FadeInDown} exiting={FadeOutUp} style={styles.welcomeBanner}>
+          <Text style={styles.welcomeText}>Hola, {anonName}</Text>
+        </Animated.View>
+      )}
       <TouchableOpacity 
         style={styles.presenceContainer} 
         onPress={() => router.push('/lobby')}
@@ -185,6 +199,23 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     paddingHorizontal: 12,
     borderRadius: 20,
+  },
+  welcomeBanner: {
+    position: 'absolute',
+    top: 110,
+    backgroundColor: 'rgba(74, 222, 128, 0.1)',
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    borderRadius: 15,
+    borderWidth: 1,
+    borderColor: 'rgba(74, 222, 128, 0.2)',
+    zIndex: 10,
+  },
+  welcomeText: {
+    color: '#4ade80',
+    fontSize: 16,
+    fontWeight: '800',
+    letterSpacing: -0.5,
   },
   presenceText: {
     color: '#aaa',

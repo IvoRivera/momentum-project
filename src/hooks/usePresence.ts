@@ -3,14 +3,14 @@ import { useAuthStore } from '../store/authStore';
 import { usePresenceStore } from '../store/presenceStore';
 
 export const usePresence = () => {
-  const { clientId } = useAuthStore();
+  const { clientId, anonName } = useAuthStore();
   const { realCount, botCount, realFocusers, botFocusers, init } = usePresenceStore();
 
   useEffect(() => {
-    if (clientId) {
-      init(clientId);
+    if (clientId && anonName) {
+      init(clientId, anonName);
     }
-  }, [clientId, init]);
+  }, [clientId, anonName, init]);
 
   return {
     realCount,
