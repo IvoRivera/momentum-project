@@ -6,4 +6,4 @@ Historical record of bugs discovered and fixed.
 |----|------|----------|-------------|--------|------------|
 | 001 | 2026-05-04 | [P1] | Timer drift in background | FIXED | `feat(timer): fix drift` |
 | 002 | 2026-05-04 | [P1] | Timer resets on reload | FIXED | `feat(timer): sync session` |
-| 003 | 2026-05-04 | [P1] | Deno linting errors in Edge Function | OPEN | - |
+| 003 | 2026-05-04 | [P1] | Deno linting errors in Edge Function | FIXED | `11d1f12` |
