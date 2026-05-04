@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { usePresence } from '../src/hooks/usePresence';
 import { logEvent } from '../src/lib/telemetry';
 import { useAuthStore } from '../src/store/authStore';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
 export default function LobbyScreen() {
   const router = useRouter();
@@ -17,28 +18,41 @@ export default function LobbyScreen() {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()}>
+        <TouchableOpacity onPress={() => router.back()} style={styles.backButtonContainer}>
           <Text style={styles.backButton}>←</Text>
         </TouchableOpacity>
-        <Text style={styles.title}>Lobby Global</Text>
+        <View>
+          <Text style={styles.title}>Lobby Global</Text>
+          <Text style={styles.subtitle}>{total} Focusers activos</Text>
+        </View>
       </View>
-
-      <Text style={styles.subtitle}>{total} Focusers activos ahora</Text>
 
       <FlatList
         data={focusers}
         keyExtractor={(item) => item.id}
-        renderItem={({ item }) => (
-          <View style={styles.focuserCard}>
-            <View style={styles.avatarPlaceholder} />
+        renderItem={({ item, index }) => (
+          <Animated.View 
+            entering={FadeInDown.delay(index * 100).duration(500)}
+            style={styles.focuserCard}
+          >
+            <View style={styles.avatarPlaceholder}>
+              <Text style={styles.avatarInitial}>{item.name?.[0] || '?'}</Text>
+            </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.focuserName}>{item.name}</Text>
-              <Text style={styles.focuserStatus}>Enfocado en Momentum</Text>
+              <View style={styles.statusBadge}>
+                <View style={[styles.statusDot, { backgroundColor: item.elapsed > 300 ? '#fbbf24' : '#4ade80' }]} />
+                <Text style={styles.focuserStatus}>
+                  {item.elapsed > 300 ? 'MOMENTUM' : 'ENFOQUE'}
+                </Text>
+              </View>
             </View>
-            <Text style={styles.timerDisplay}>
-              {item.elapsed ? `${Math.floor(item.elapsed / 60)}:${(item.elapsed % 60).toString().padStart(2, '0')}` : '0:00'}
-            </Text>
-          </View>
+            <View style={styles.timerContainer}>
+              <Text style={styles.timerDisplay}>
+                {item.elapsed ? `${Math.floor(item.elapsed / 60)}:${(item.elapsed % 60).toString().padStart(2, '0')}` : '0:00'}
+              </Text>
+            </View>
+          </Animated.View>
         )}
         contentContainerStyle={styles.listContent}
       />
@@ -56,57 +70,105 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 20,
-    marginBottom: 20,
+    marginBottom: 30,
+  },
+  backButtonContainer: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: '#1a1a1a',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 15,
   },
   backButton: {
     color: '#fff',
     fontSize: 24,
-    marginRight: 15,
+    marginTop: -4,
   },
   title: {
     color: '#fff',
-    fontSize: 24,
-    fontWeight: '700',
+    fontSize: 22,
+    fontWeight: '800',
+    letterSpacing: -0.5,
   },
   subtitle: {
-    color: '#4ade80',
-    paddingHorizontal: 20,
-    fontSize: 16,
-    marginBottom: 30,
+    color: '#666',
+    fontSize: 14,
+    fontWeight: '500',
   },
   listContent: {
     paddingHorizontal: 20,
+    paddingBottom: 40,
   },
   focuserCard: {
     flexDirection: 'row',
     alignItems: 'center',
+    backgroundColor: '#0a0a0a',
+    padding: 16,
+    borderRadius: 20,
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: '#1a1a1a',
+  },
+  avatarPlaceholder: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     backgroundColor: '#1a1a1a',
-    padding: 15,
-    borderRadius: 12,
-    marginBottom: 10,
+    marginRight: 16,
+    justifyContent: 'center',
+    alignItems: 'center',
     borderWidth: 1,
     borderColor: '#333',
   },
-  avatarPlaceholder: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: '#333',
-    marginRight: 15,
+  avatarInitial: {
+    color: '#fff',
+    fontSize: 18,
+    fontWeight: '700',
   },
   focuserName: {
     color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
+    fontSize: 17,
+    fontWeight: '700',
+    marginBottom: 4,
+  },
+  statusBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#111',
+    alignSelf: 'flex-start',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#222',
+  },
+  statusDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    marginRight: 6,
   },
   focuserStatus: {
-    color: '#666',
-    fontSize: 12,
+    color: '#999',
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 1,
+  },
+  timerContainer: {
+    backgroundColor: '#000',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#222',
   },
   timerDisplay: {
-    color: '#4ade80',
+    color: '#fff',
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '800',
     fontVariant: ['tabular-nums'],
+    letterSpacing: -0.5,
   }
 });
