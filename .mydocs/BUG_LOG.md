@@ -19,3 +19,6 @@ Historical record of bugs discovered and fixed.
 | 013 | 2026-05-04 | [P2] | Bot timers are static between syncs | FIXED | `85d5e5e` |
 | 014 | 2026-05-04 | [P1] | Multi-tab focus creates duplicate presence entries | FIXED | `Migration` |
 | 015 | 2026-05-04 | [P2] | 'item.elapsed' is possibly 'undefined' in Lobby | FIXED | `fe0151f` |
+| 016 | 2026-05-04 | [P0] | timerStore missing 'isGhosting' in initial state | FIXED | `fix(timer): init state` |
+| 017 | 2026-05-04 | [P1] | Expo dependency version mismatch (blur/reanimated) | FIXED | `fix(deps): expo sdk` |
+| 018 | 2026-05-04 | [P0] | Syntax errors & missing references in index.tsx | FIXED | `fix(index): refs & tags [Human Verified]` |
