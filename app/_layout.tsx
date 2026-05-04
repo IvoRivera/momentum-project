@@ -1,5 +1,6 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { DebugOverlay } from '../src/components/DebugOverlay';
 
 export default function Layout() {
   return (
@@ -11,6 +12,7 @@ export default function Layout() {
           contentStyle: { backgroundColor: '#000' },
         }}
       />
+      <DebugOverlay />
     </>
   );
 }
