@@ -34,7 +34,7 @@ export default function LobbyScreen() {
         renderItem={({ item, index }) => (
           <Animated.View 
             entering={FadeInDown.delay(index * 100).duration(500)}
-            style={styles.cardWrapper}
+            style={[styles.cardWrapper, item.id === clientId && styles.selfCardWrapper]}
           >
             <BlurView intensity={20} tint="dark" style={styles.focuserCard}>
               <View style={styles.avatarPlaceholder}>
@@ -110,6 +110,14 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     borderWidth: 1,
     borderColor: '#1a1a1a',
+  },
+  selfCardWrapper: {
+    borderColor: '#4ade80',
+    shadowColor: '#4ade80',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.5,
+    shadowRadius: 10,
+    elevation: 5,
   },
   focuserCard: {
     flexDirection: 'row',

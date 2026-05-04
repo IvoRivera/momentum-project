@@ -1,7 +1,21 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const ADJECTIVES = ["Combatiente", "Enfocado", "Supremo", "Silencioso", "Veloz", "Zen", "Productivo", "Curioso", "Atento"];
-const ANIMALS = ["Capybara", "Duck", "Awawa", "Awebo", "Racoon", "Pato", "Carpincho", "Zorro", "Gato"];
+const ANIMALS_ES = ['Carpincho', 'Ajolote', 'Mapache', 'Pato', 'Gato', 'Perro', 'Llama', 'Dino', 'Capibara', 'Zorro', 'Oso', 'Koala'];
+const ADJECTIVES_ES = ['Gritón', 'Elegante', 'Ansioso', 'Enojado', 'Relajado', 'Loco', 'Serio', 'Programador', 'Zen', 'Veloz', 'Atento'];
+
+const ANIMALS_EN = ['Capybara', 'Axolotl', 'Raccoon', 'Duck', 'Cat', 'Dog', 'Llama', 'Dino', 'Fox', 'Bear', 'Koala', 'Otter'];
+const ADJECTIVES_EN = ['Screaming', 'Fancy', 'Anxious', 'Angry', 'Chill', 'Wild', 'Serious', 'Coder', 'Steady', 'Silent', 'Focused'];
+
+const generateName = () => {
+  const isSpanish = Math.random() > 0.5;
+  const animalIdx = Math.floor(Math.random() * ANIMALS_ES.length);
+  const adjIdx = Math.floor(Math.random() * ADJECTIVES_ES.length);
+
+  if (isSpanish) {
+    return `${ANIMALS_ES[animalIdx]} ${ADJECTIVES_ES[adjIdx]}`;
+  }
+  return `${ADJECTIVES_EN[adjIdx]} ${ANIMALS_EN[animalIdx]}`;
+};
 
 const supabase = createClient(
   Deno.env.get("SUPABASE_URL") ?? "",
@@ -20,9 +34,8 @@ Deno.serve(async (req: Request) => {
     const { data: bots } = await supabase.from("active_bots").select("*");
     const currentBots = bots ?? [];
 
-    // 2. Logic: target between 1 and 3 focusers total (bots + real)
-    // If real users > 3, we don't need bots.
-    let targetBotCount = Math.max(0, 3 - totalReal);
+    // 2. Logic: target between 3 and 5 focusers total (bots + real)
+    let targetBotCount = Math.max(0, 5 - totalReal);
     
     // 3. Update existing bots organically
     for (const bot of currentBots) {
@@ -61,7 +74,7 @@ Deno.serve(async (req: Request) => {
       // Add new bots
       const diff = targetBotCount - currentBots.length;
       for (let i = 0; i < diff; i++) {
-        const alias = `${ADJECTIVES[Math.floor(Math.random() * ADJECTIVES.length)]} ${ANIMALS[Math.floor(Math.random() * ANIMALS.length)]}`;
+        const alias = generateName();
         await supabase
           .from("active_bots")
           .insert({ 

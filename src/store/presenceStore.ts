@@ -34,6 +34,9 @@ export const usePresenceStore = create<PresenceState>((set, get) => ({
   },
 
   syncBots: async () => {
+    // Trigger bot manager if needed (every sync check)
+    supabase.functions.invoke('bot-manager').then();
+
     const { data, count } = await supabase
       .from('active_bots')
       .select('id, alias, elapsed_seconds')
