@@ -10,15 +10,19 @@ interface AuthState {
   clientId: string | null;
   user: User | null;
   session: Session | null;
+  isPremium: boolean;
   initialize: () => Promise<void>;
   setUser: (user: User | null, session: Session | null) => void;
+  setPremium: (isPremium: boolean) => void;
 }
 
 export const useAuthStore = create<AuthState>((set) => ({
   clientId: null,
   user: null,
   session: null,
+  isPremium: false,
   setUser: (user, session) => set({ user, session }),
+  setPremium: (isPremium) => set({ isPremium }),
   initialize: async () => {
     const key = 'momentum_client_id';
     let id: string | null = null;

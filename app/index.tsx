@@ -16,14 +16,24 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { AuthModal } from '../src/components/AuthModal';
+import { PaywallModal } from '../src/components/PaywallModal';
 import { useAuth } from '../src/hooks/useAuth';
+import { usePaywall } from '../src/hooks/usePaywall';
 
 const AnimatedTouchableOpacity = Animated.createAnimatedComponent(TouchableOpacity);
 
 export default function TimerScreen() {
   const router = useRouter();
   const { signOut } = useAuth();
+  const { shouldShowPaywall } = usePaywall();
   const [authVisible, setAuthVisible] = React.useState(false);
+  const [paywallVisible, setPaywallVisible] = React.useState(false);
+
+  useEffect(() => {
+    if (shouldShowPaywall) {
+      setPaywallVisible(true);
+    }
+  }, [shouldShowPaywall]);
   const { elapsed, isActive, isGhosting, startTimer, stopTimer, tick, syncSession } = useTimerStore();
   const { clientId, user, initialize: initAuth } = useAuthStore();
   const { total: presenceCount } = usePresence();
@@ -138,6 +148,7 @@ export default function TimerScreen() {
       </TouchableOpacity>
 
       <AuthModal visible={authVisible} onClose={() => setAuthVisible(false)} />
+      <PaywallModal visible={paywallVisible} onClose={() => setPaywallVisible(false)} />
 
       <AnimatedTouchableOpacity 
         style={[styles.button, isActive && styles.buttonActive, animatedButtonStyle]} 
