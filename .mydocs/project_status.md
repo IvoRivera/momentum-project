@@ -7,6 +7,9 @@
 - **Real-time Presence**: Dynamic **Presence** count (Real + **Simulated Users**).
 - **Premium UI**: Reanimated transitions, Momentum glow, and Glassmorphism cards.
 - **Session Resilience**: Timer restores state and deduplicates multi-tab entries.
+- **Auth Bridge**: Conversion from anonymous to email accounts with history migration.
+- **Momentum Shield**: 5m grace period pause with points-based gamification system.
+- **Mobile-First UX**: Thumb-zone optimized layout with swipe-up stats and haptics.
 - **Telemetry**: Event logging for session lifecycle and lobby interactions.
 
 ## ⚠️ Technical Debt

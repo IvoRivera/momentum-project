@@ -26,8 +26,19 @@
 - [x] Chaos Test (Multi-session deduplication)
 - [x] Workflow Atomicity alignment
 
-### Fase 3: Monetizacion & Crecimiento (Semana 3) - UP NEXT
-- [ ] Auth upgrade (convert anon to real)
-- [ ] Paywall (7 days / 10 sessions logic)
-- [ ] Private rooms & invites
-- [ ] Session History & Deep Focus stats
+### Fase 3: Monetizacion & Crecimiento (Semana 3) - DONE
+- [x] Auth upgrade (convert anon to real)
+- [x] Paywall (7 days / 10 sessions logic)
+- [x] Session History & Deep Focus stats
+- [ ] Private rooms & invites (Moved to Backlog)
+
+### Fase 4: Identidad & Engagement (Semana 4) - DONE
+- [x] Anonymous Pseudonyms (Meme Animals)
+- [x] Momentum Shield (Grace period/Pause)
+- [x] Gamification (Points banking)
+- [x] Mobile-First UX (Bottom-heavy + Gestures)
+
+### Fase 5: Refinamiento & Escalamiento (Semana 5) - UP NEXT
+- [ ] Group Challenges
+- [ ] Global Leaderboard (Points based)
+- [ ] Advanced Telemetry (Heatmaps/Dropoff)
