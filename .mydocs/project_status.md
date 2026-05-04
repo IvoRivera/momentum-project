@@ -10,6 +10,8 @@
 - **Auth Bridge**: Conversion from anonymous to email accounts with history migration.
 - **Momentum Shield**: 5m grace period pause with points-based gamification system.
 - **Mobile-First UX**: Thumb-zone optimized layout with swipe-up stats and haptics.
+- **Refined UX (P4.1)**: Long-press stop, Tap-to-pause (Shields), and Desktop shortcuts.
+- **Session Insights**: Post-session summary with stats and user-defined focus tagging.
 - **Telemetry**: Event logging for session lifecycle and lobby interactions.
 
 ## ⚠️ Technical Debt

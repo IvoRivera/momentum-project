@@ -22,3 +22,4 @@ Historical record of bugs discovered and fixed.
 | 016 | 2026-05-04 | [P0] | timerStore missing 'isGhosting' in initial state | FIXED | `fix(timer): init state` |
 | 017 | 2026-05-04 | [P1] | Expo dependency version mismatch (blur/reanimated) | FIXED | `fix(deps): expo sdk` |
 | 018 | 2026-05-04 | [P0] | Syntax errors & missing references in index.tsx | FIXED | `fix(index): refs & tags [Human Verified]` |
+| 019 | 2026-05-04 | [P0] | `startTimer` fails after first session due to UNIQUE constraint | FIXED | `fix(db): partial unique index` |

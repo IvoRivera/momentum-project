@@ -13,9 +13,9 @@
 - **Persistence:** Adopted `zustand/persist` for the `timerStore` to maintain points and shield charges across sessions.
 - **Gesture Control:** Used a swipe-up interaction on the timer area to keep the main focus screen clean while providing quick access to stats.
 
-## Unresolved Items (Postponed)
-- [P2] Sync `totalPoints` with Supabase `users.metadata`.
-- [P2] Swipe-down gesture for universal modal closing.
+## Unresolved Items (Moved to Backlog)
+- [Phase 4] Sync `totalPoints` with Supabase `users.metadata`.
+- [Phase 4] Swipe-down gesture for universal modal closing.
 
 ## Final Status
 **PASSED**

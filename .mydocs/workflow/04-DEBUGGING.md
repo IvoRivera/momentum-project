@@ -18,7 +18,8 @@ Protocol for resolving unexpected issues and maintaining high reliability.
 
 ## 3. Fix Implementation
 - Follow **02 - EXECUTION** rules for the code change.
-- Commit format: `fix(scope): concise fix [Human Verified]`
+- **Commit Format:** `fix(scope): concise fix [Human Verified]`
+- **Auto-Commit:** When the user confirms a fix, immediately generate a commit with the reasoning.
 - **Note:** The `[Human Verified]` tag is mandatory for closing the loop.
 
 ## 4. Human Verification
@@ -30,11 +31,12 @@ Protocol for resolving unexpected issues and maintaining high reliability.
 
 ## 6. Complex Bugs (>1 Iteration)
 - **Trigger:** Bug not fixed after 1 full turn or 30+ mins work.
-- **Action:** Create directory **[.mydocs/bugs/BUG-<ID>/]**.
+- **Action:** Create directory **[.mydocs/debugging/PHASE-XX-BUG-YYY-description/]**.
 - **Contents:**
   - `context.md`: Detailed logs, stack traces, and environment state.
+  - `status.md`: Progress tracking and resolution details.
   - `attempts.md`: List of failed fixes and why they didn't work.
-- **Commit:** `docs(bug): record context for BUG-<ID>` (Commit folder before code fix).
+- **Commit:** `docs(bug): record context for PHASE-XX-BUG-YYY` (Commit folder before code fix).
 
 ## 7. Postponement & Backlog
 - **Rule:** If bug is [P1/P2] and fix is high-effort, user may postpone.

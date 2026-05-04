@@ -36,3 +36,9 @@ Systematic flow for task execution and atomic logging.
 ## 5. Verification
 - Run build/test to ensure no regressions.
 - Cross-reference code with PRD principles.
+
+## 6. Phase Closure (Closure Protocol)
+- **Mandatory:** Create **[.mydocs/phases/<current-phase>/SUMMARY.md]** after Phase end.
+- **Backlog Sync:** Move all `POSTPONED` or incomplete `[P2]` items from `SUMMARY.md` to **[roadmap.md#Backlog]**.
+- Update **[project_status.md]** with new features and refined Technical Debt.
+- Update **[roadmap.md]** marking Phase as `DONE`.

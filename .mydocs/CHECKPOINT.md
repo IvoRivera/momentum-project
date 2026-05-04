@@ -10,9 +10,9 @@
 - **Environment**: `newArchEnabled` set to `false` in `app.json` to stabilize web bundling.
 
 ## The Next 3 Steps
-1. **Verification**: Confirm with user if `localhost:8081` renders correctly and the `import.meta` error is gone.
-2. **Phase 5 Kickoff**: Start planning **Phase 5: Refinement & Scaling** (Group challenges, Leaderboards).
-3. **Identity Sync**: Implement syncing `totalPoints` from local store to Supabase `users.metadata` (currently [P2] tech debt).
+1. **Timer UX (Phase 4.1)**: Implement Long-press to stop, Tap to pause, and Pause Overlay with stats.
+2. **Desktop Polish**: Add keyboard shortcuts (`Space`/`Esc`) and Stop confirmation modal.
+3. **Session Summary**: Implement "Focus Tag" and post-session summary screen.
 
 ## Gotchas
 - `zustand/middleware` in version 5 uses ESM syntax that requires Babel transformation for web compatibility in Expo.

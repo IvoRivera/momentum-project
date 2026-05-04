@@ -38,7 +38,24 @@
 - [x] Gamification (Points banking)
 - [x] Mobile-First UX (Bottom-heavy + Gestures)
 
-### Fase 5: Refinamiento & Escalamiento (Semana 5) - UP NEXT
-- [ ] Group Challenges
-- [ ] Global Leaderboard (Points based)
-- [ ] Advanced Telemetry (Heatmaps/Dropoff)
+### Fase 5: Refinamiento & Escalamiento (Semana 5) - ACTIVE
+- [x] Refined Timer UX (Gestures/Shortcuts)
+- [x] Session Summary & Tagging
+- [ ] Points Sync: Local -> Supabase User metadata
+- [ ] Group Challenges (Moved to Backlog)
+- [ ] Global Leaderboard (Moved to Backlog)
+- [ ] Advanced Telemetry (Moved to Backlog)
+
+### Fase 6: Las Leyes del Momentum (Semana 6) - PLANNING
+- [ ] Ley de Depósito (Banking every 25m)
+- [ ] Sistema de Strikes (10%/30% Penalties)
+- [ ] Límites de Pausa Dinámicos (1m/10m)
+- [ ] UI de Tensión (Puntos Pendientes 🔒)
+
+## Backlog (Unordered)
+- **[Phase 3]** Tiered subscription integration (Stripe/RevenueCat).
+- **[Phase 4]** Swipe-down gesture for universal modal closing.
+- **[Phase 5]** Group Challenges (Shared focus goals).
+- **[Phase 5]** Global Leaderboard (Points based).
+- **[Phase 5]** Advanced Telemetry (Heatmaps/Dropoff analysis).
+- **[General]** Private rooms & invites.

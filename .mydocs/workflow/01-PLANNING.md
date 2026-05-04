@@ -19,7 +19,9 @@ Workflow for defining and refining features before execution.
 - Use **[.mydocs/adr/]**. Number sequentially (`0001-slug.md`).
 
 ## 4. Phase Planning
+- Review **[roadmap.md#Backlog]** for relevant items to pull into the current phase.
 - Break large features into vertical slices (Tasks).
+- **Mandatory:** Create/update **[.mydocs/phases/<current-phase>/spec.md]** with technical requirements.
 - Assign priorities [P0], [P1], [P2].
 - **Rule:** Define 1 clear **Validation Metric** per Task (e.g., "Load time < 2s").
 - Define clear success criteria for each task.

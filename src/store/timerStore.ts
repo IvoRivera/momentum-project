@@ -16,10 +16,14 @@ interface TimerState {
   isPaused: boolean;
   shieldCharges: number;
   points: number;
+  bankedPoints: number;
   totalPoints: number;
+  sessionFails: number;
+  pauseStartTime: number | null;
   lastInteraction: number;
+  lastTick: number;
   startTimer: (clientId: string) => Promise<void>;
-  stopTimer: () => Promise<void>;
+  stopTimer: (tag?: string) => Promise<void>;
   pauseTimer: () => void;
   tick: (clientId: string) => void;
   syncSession: (clientId: string) => Promise<void>;
@@ -44,19 +48,26 @@ export const useTimerStore = create<TimerState>()(
       isPaused: false,
       shieldCharges: 0,
       points: 0,
+      bankedPoints: 0,
       totalPoints: 0,
+      sessionFails: 0,
+      pauseStartTime: null,
       lastInteraction: Date.now(),
+      lastTick: Date.now(),
       registerInteraction: () => set({ lastInteraction: Date.now() }),
       pauseTimer: () => {
-        const { isActive, isPaused, shieldCharges } = get();
-        if (isActive && !isPaused && shieldCharges > 0) {
-          set({ isPaused: true, shieldCharges: shieldCharges - 1 });
+        const { isActive, isPaused } = get();
+        if (isActive && !isPaused) {
+          set({ isPaused: true, pauseStartTime: Date.now() });
         } else if (isPaused) {
-          set({ isPaused: false });
+          set({ isPaused: false, pauseStartTime: null });
         }
       },
 
   startTimer: async (clientId: string) => {
+    // Initial state for rapid feedback
+    set({ isActive: true, elapsed: 0, points: 0, bankedPoints: 0, sessionFails: 0 });
+
     const { data, error } = await supabase
       .from('sessions')
       .insert({ client_id: clientId, status: 'active' })
@@ -65,12 +76,16 @@ export const useTimerStore = create<TimerState>()(
 
     if (!error && data) {
       set({ 
-        isActive: true, 
         sessionId: data.id, 
         startTime: new Date(data.started_at).getTime(),
-        elapsed: 0 
       });
       logEvent(clientId, 'session_start');
+    } else {
+      // Fallback for offline or error
+      set({ 
+        sessionId: `local-${Date.now()}`,
+        startTime: Date.now()
+      });
     }
   },
 
@@ -97,74 +112,94 @@ export const useTimerStore = create<TimerState>()(
       });
     }
   },
-  stopTimer: async () => {
+  stopTimer: async (tag?: string) => {
     const { sessionId, elapsed } = get();
     const clientId = useAuthStore.getState().clientId;
 
     if (sessionId) {
       await supabase
         .from('sessions')
-        .update({ duration_seconds: elapsed, ended_at: new Date().toISOString() })
+        .update({ 
+          duration_seconds: elapsed, 
+          ended_at: new Date().toISOString(),
+          status: 'completed',
+          label: tag || null 
+        })
         .eq('id', sessionId);
       
       if (clientId) {
-        logEvent(clientId, 'session_complete', { duration: elapsed, points: get().points });
+        logEvent(clientId, 'session_complete', { duration: elapsed, points: get().points, tag });
       }
     }
     set((state) => ({ 
       isActive: false, 
+      isPaused: false,
+      elapsed: 0,
       sessionId: null, 
       startTime: null,
-      totalPoints: state.totalPoints + state.points,
-      points: 0
+      bankedPoints: 0,
+      points: 0,
+      sessionFails: 0,
+      pauseStartTime: null
     }));
   },
 
   tick: (clientId: string) => {
-    const { startTime, sessionId, isActive, isPaused, lastInteraction, shieldCharges, points } = get();
+    const { startTime, sessionId, isActive, isPaused, pauseStartTime, shieldCharges, points, bankedPoints, sessionFails, totalPoints } = get();
     if (!isActive || !startTime) return;
 
-    if (isPaused) {
-      const pausedSeconds = Math.floor((Date.now() - lastInteraction) / 1000);
-      if (pausedSeconds > 300) { // 5m limit
-        get().stopTimer();
-        return;
+    if (isPaused && pauseStartTime) {
+      const pauseDuration = Math.floor((Date.now() - pauseStartTime) / 1000);
+      const limit = (startTime && (Math.floor((Date.now() - startTime) / 1000) < 1500)) ? 60 : 600;
+
+      if (pauseDuration > limit) {
+        if (shieldCharges > 0) {
+          // Consume shield to extend or ignore? 
+          // Spec says: Shield prevents the fail. 
+          set({ shieldCharges: shieldCharges - 1, pauseStartTime: Date.now() }); // Reset pause timer
+        } else {
+          // Strike!
+          const newFails = sessionFails + 1;
+          let penalty = 0;
+          if (newFails === 1) {
+            penalty = Math.floor(bankedPoints * 0.1) || 10;
+            set({ sessionFails: newFails, totalPoints: totalPoints - penalty, bankedPoints: bankedPoints - (Math.floor(bankedPoints * 0.1)), pauseStartTime: Date.now() });
+          } else {
+            // 2nd Strike -> Terminal
+            get().stopTimer();
+          }
+        }
       }
-      // Offset startTime to freeze elapsed
-      set({ startTime: startTime + 1000 });
+      set({ startTime: startTime + 1000, lastTick: Date.now() });
       return;
     }
 
     const newElapsed = Math.floor((Date.now() - startTime) / 1000);
-    const inactiveSeconds = Math.floor((Date.now() - lastInteraction) / 1000);
     
-    // Shield charging: 1 charge per 1500s (25m)
-    // Only grant if not already at max
-    const potentialShields = Math.floor(newElapsed / 1500);
-    const sessionShields = Math.min(2, potentialShields);
-    
-    // Points: 1 point per 60s
-    const sessionPoints = Math.floor(newElapsed / 60);
+    // Banking Law: Every 1500s (25m)
+    if (newElapsed > 0 && newElapsed % 1500 === 0) {
+      const blockPoints = 25; // 1 pt per min
+      set((state) => ({
+        bankedPoints: state.bankedPoints + blockPoints,
+        totalPoints: state.totalPoints + blockPoints,
+        points: 0,
+        shieldCharges: Math.min(2, state.shieldCharges + 1) // Shield earned on bank
+      }));
+    }
+
+    // Pending points (for UI)
+    const pendingPoints = Math.floor((newElapsed % 1500) / 60);
 
     set({ 
       elapsed: newElapsed,
-      isGhosting: inactiveSeconds > 7200, // 2 hours
-      shieldCharges: Math.max(shieldCharges, sessionShields),
-      points: sessionPoints
+      points: pendingPoints,
+      isGhosting: false,
+      lastTick: Date.now()
     });
 
-    // Sync Presence every 5 seconds (approx) for lobby visibility
-    if (newElapsed % 5 === 0) {
-      usePresenceStore.getState().updatePresence({ elapsed: newElapsed });
-    }
-
-    // Heartbeat every 60 seconds (approx) to DB
+    // Heartbeat every 60s
     if (sessionId && newElapsed % 60 === 0 && newElapsed > 0) {
-      supabase
-        .from('sessions')
-        .update({ duration_seconds: newElapsed })
-        .eq('id', sessionId)
-        .then();
+      supabase.from('sessions').update({ duration_seconds: newElapsed }).eq('id', sessionId).then();
     }
   },
 

@@ -10,8 +10,8 @@
 - **Bridge Logic:** Used Supabase `metadata` to migrate anonymous session history to newly created accounts.
 - **History Layout:** Optimized for readability with a clean, dark-mode focused list of vertical metrics.
 
-## Unresolved Items (Postponed)
-- [P2] Tiered subscription integration (Stripe/RevenueCat).
+## Unresolved Items (Moved to Backlog)
+- [Phase 3] Tiered subscription integration (Stripe/RevenueCat).
 
 ## Final Status
 **PASSED**

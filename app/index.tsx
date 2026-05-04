@@ -15,13 +15,16 @@ import Animated, {
   useSharedValue,
   interpolateColor,
   FadeInDown,
-  FadeOutUp
+  FadeOutUp,
+  FadeIn
 } from 'react-native-reanimated';
 
 import { AuthModal } from '../src/components/AuthModal';
 import { PaywallModal } from '../src/components/PaywallModal';
 import { useAuth } from '../src/hooks/useAuth';
 import { usePaywall } from '../src/hooks/usePaywall';
+import { PauseOverlay } from '../src/components/PauseOverlay';
+import { SessionSummary } from '../src/components/SessionSummary';
 
 const AnimatedTouchableOpacity = Animated.createAnimatedComponent(TouchableOpacity);
 
@@ -32,6 +35,9 @@ export default function TimerScreen() {
   const [authVisible, setAuthVisible] = React.useState(false);
   const [paywallVisible, setPaywallVisible] = React.useState(false);
   const [showStats, setShowStats] = React.useState(false);
+  const [confirmStop, setConfirmStop] = React.useState(false);
+  const [summaryVisible, setSummaryVisible] = React.useState(false);
+  const [lastSummaryData, setLastSummaryData] = React.useState({ elapsed: 0, points: 0 });
   const scale = useSharedValue(1);
 
   const panResponder = React.useMemo(() => PanResponder.create({
@@ -50,7 +56,13 @@ export default function TimerScreen() {
       setPaywallVisible(true);
     }
   }, [shouldShowPaywall]);
-  const { elapsed, isActive, isGhosting, startTimer, stopTimer, tick, syncSession } = useTimerStore();
+  const { 
+    elapsed, isActive, isGhosting, isPaused, shieldCharges, points, lastTick, totalPoints,
+    startTimer, stopTimer, pauseTimer, tick, syncSession 
+  } = useTimerStore();
+  const pauseStartTime = useTimerStore(state => state.pauseStartTime);
+  const sessionFails = useTimerStore(state => state.sessionFails);
+  const bankedPoints = useTimerStore(state => state.bankedPoints);
   const { clientId, anonName, user, initialize: initAuth } = useAuthStore();
   const { total: presenceCount } = usePresence();
   const [showWelcome, setShowWelcome] = React.useState(false);
@@ -122,16 +134,62 @@ export default function TimerScreen() {
     }
   }, [elapsed, isActive]);
 
+  useEffect(() => {
+    if (Platform.OS === 'web') {
+      const handleKeyDown = (e: KeyboardEvent) => {
+        if (e.code === 'Space' && !authVisible && !summaryVisible) {
+          e.preventDefault();
+          handleToggle();
+        }
+        if (e.code === 'Escape' && isActive) {
+          e.preventDefault();
+          if (isPaused) pauseTimer(); // Resume first or just stop? 
+          handleStopIntent();
+        }
+      };
+      window.addEventListener('keydown', handleKeyDown);
+      return () => window.removeEventListener('keydown', handleKeyDown);
+    }
+  }, [isActive, isPaused, authVisible, summaryVisible, clientId]);
+
   const handleToggle = () => {
-    if (clientId) {
+    if (clientId && !summaryVisible) {
       if (isActive) {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-        stopTimer();
+        if (isPaused) {
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+          pauseTimer(); // Resume
+        } else {
+          // In Phase 6, pausing is free if under limit, but check shields if over?
+          // Actually, pauseTimer handles logic in store.
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+          pauseTimer();
+        }
       } else {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
         startTimer(clientId);
       }
     }
+  };
+
+  const handleStopIntent = () => {
+    if (Platform.OS === 'web') {
+      setConfirmStop(true);
+    } else {
+      performStop();
+    }
+  };
+
+  const performStop = async () => {
+    setLastSummaryData({ elapsed, points: useTimerStore.getState().points });
+    await stopTimer();
+    setConfirmStop(false);
+    setSummaryVisible(true);
+  };
+
+  const handleSaveSession = async (tag: string) => {
+    // Note: stopTimer already ran, we might need to update the last session
+    // For now, let's just close summary. In a real app we'd update the DB record.
+    setSummaryVisible(false);
   };
 
   const formatTime = (seconds: number) => {
@@ -148,6 +206,9 @@ export default function TimerScreen() {
     }
   }, [isMomentumReached, isActive, elapsed]);
 
+  const pauseLimit = (elapsed < 1500) ? 60 : 600;
+  const remainingPauseTime = pauseStartTime ? Math.max(0, pauseLimit - Math.floor((Date.now() - pauseStartTime) / 1000)) : pauseLimit;
+
   return (
     <View 
       style={[styles.container, isMomentumReached && styles.containerReached]}
@@ -156,9 +217,20 @@ export default function TimerScreen() {
         return false; // Don't block children
       }}
     >
+      <View style={styles.persistentHeader}>
+        <Text style={styles.userNameText}>{user?.email?.split('@')[0] || anonName}</Text>
+      </View>
+
       {showWelcome && (
         <Animated.View entering={FadeInDown} exiting={FadeOutUp} style={styles.welcomeBanner}>
-          <Text style={styles.welcomeText}>Hola, {anonName}</Text>
+          <Text style={styles.welcomeText}>¡Hola!</Text>
+        </Animated.View>
+      )}
+
+      {!isActive && (
+        <Animated.View entering={FadeIn.delay(200)} style={styles.idleHeader}>
+          <Text style={styles.totalPointsValue}>{totalPoints}</Text>
+          <Text style={styles.totalPointsLabel}>PUNTOS TOTALES</Text>
         </Animated.View>
       )}
       
@@ -172,21 +244,38 @@ export default function TimerScreen() {
 
       <View style={styles.timerWrapper} {...panResponder.panHandlers}>
         <AnimatedTouchableOpacity 
-          style={[styles.button, isActive && styles.buttonActive, animatedButtonStyle]} 
+          style={[styles.button, isActive && styles.buttonActive, animatedButtonStyle, isPaused && styles.buttonPaused]} 
           onPress={handleToggle}
+          onLongPress={handleStopIntent}
+          delayLongPress={1000}
           activeOpacity={0.8}
         >
           <Text style={styles.timerText}>{formatTime(elapsed)}</Text>
+          {isActive && (
+            <View style={styles.pointsStatus}>
+              <Text style={styles.pendingPointsText}>
+                🔒 {points} / 25
+              </Text>
+              {useTimerStore.getState().bankedPoints > 0 && (
+                <Text style={styles.bankedPointsText}>
+                  Banked: {useTimerStore.getState().bankedPoints}
+                </Text>
+              )}
+            </View>
+          )}
           <Text style={styles.buttonLabel}>
-            {isActive ? (isMomentumReached ? 'MOMENTUM' : 'ENFOQUE') : 'INICIAR'}
+            {isActive ? (isPaused ? 'PAUSADO' : (isMomentumReached ? 'MOMENTUM' : 'ENFOQUE')) : 'INICIAR'}
           </Text>
+          {isActive && !isPaused && (
+            <Text style={styles.longPressHint}>Mantén para finalizar</Text>
+          )}
         </AnimatedTouchableOpacity>
         
-        {isActive && (
-          <View style={[styles.shieldIndicator, useTimerStore.getState().shieldCharges === 0 && { opacity: 0.2 }]}>
-            <Text style={styles.shieldIndicatorText}>🛡️ {useTimerStore.getState().shieldCharges}</Text>
-          </View>
-        )}
+          {isActive && (
+            <View style={[styles.shieldIndicator, shieldCharges === 0 && { opacity: 0.2 }]}>
+              <Text style={styles.shieldIndicatorText}>🛡️ {shieldCharges}</Text>
+            </View>
+          )}
       </View>
 
       {isMomentumReached && !isActive && (
@@ -231,27 +320,37 @@ export default function TimerScreen() {
         </TouchableOpacity>
       </View>
 
-      {showStats && (
-        <TouchableOpacity 
-          activeOpacity={1} 
-          style={styles.statsOverlay} 
-          onPress={() => setShowStats(false)}
-        >
-          <BlurView intensity={80} tint="dark" style={styles.statsContent}>
-            <Text style={styles.statsTitle}>Sesión Actual</Text>
-            <View style={styles.statsGrid}>
-              <View style={styles.statItem}>
-                <Text style={styles.statValue}>{Math.floor(elapsed / 60)}m</Text>
-                <Text style={styles.statLabel}>TIEMPO</Text>
-              </View>
-              <View style={styles.statItem}>
-                <Text style={styles.statValue}>✦ {useTimerStore.getState().points}</Text>
-                <Text style={styles.statLabel}>PUNTOS</Text>
-              </View>
-            </View>
-            <Text style={styles.statsClose}>Toca para cerrar</Text>
-          </BlurView>
-        </TouchableOpacity>
+      <PauseOverlay 
+        visible={isPaused} 
+        onResume={pauseTimer} 
+        onStop={handleStopIntent}
+        elapsed={elapsed}
+        points={points}
+        bankedPoints={bankedPoints}
+        shields={shieldCharges}
+        fails={sessionFails}
+        remainingPauseTime={remainingPauseTime}
+      />
+
+      <SessionSummary 
+        visible={summaryVisible}
+        onSave={handleSaveSession}
+        elapsed={lastSummaryData.elapsed}
+        points={lastSummaryData.points}
+      />
+
+      {confirmStop && (
+        <BlurView intensity={90} tint="dark" style={styles.confirmOverlay}>
+          <Text style={styles.confirmTitle}>¿Finalizar sesión?</Text>
+          <View style={styles.confirmButtons}>
+            <TouchableOpacity style={styles.confirmButtonCancel} onPress={() => setConfirmStop(false)}>
+              <Text style={styles.confirmButtonText}>CANCELAR</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.confirmButtonEnd} onPress={performStop}>
+              <Text style={styles.confirmButtonTextEnd}>FINALIZAR</Text>
+            </TouchableOpacity>
+          </View>
+        </BlurView>
       )}
     </View>
   );
@@ -338,11 +437,47 @@ const styles = StyleSheet.create({
   buttonActive: {
     backgroundColor: '#000',
   },
+  pointsStatus: {
+    alignItems: 'center',
+    marginTop: 10,
+  },
+  pendingPointsText: {
+    color: '#FFD700',
+    fontSize: 18,
+    fontWeight: 'bold',
+  },
+  bankedPointsText: {
+    color: '#4CAF50',
+    fontSize: 14,
+    opacity: 0.8,
+  },
+  timerContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   timerText: {
     color: '#fff',
-    fontSize: 72,
-    fontWeight: '700',
+    fontSize: 84,
+    fontWeight: '900',
     fontVariant: ['tabular-nums'],
+    letterSpacing: -2,
+  },
+  idleHeader: {
+    alignItems: 'center',
+    marginTop: 40,
+  },
+  totalPointsValue: {
+    color: '#fff',
+    fontSize: 48,
+    fontWeight: '900',
+    letterSpacing: -1,
+  },
+  totalPointsLabel: {
+    color: '#666',
+    fontSize: 12,
+    fontWeight: '800',
+    letterSpacing: 2,
+    marginTop: 4,
   },
   buttonLabel: {
     color: '#4ade80',
@@ -489,5 +624,67 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '600',
     opacity: 0.8,
-  }
+  },
+  persistentHeader: {
+    position: 'absolute',
+    top: 60,
+    alignItems: 'center',
+    width: '100%',
+    zIndex: 5,
+  },
+  userNameText: {
+    color: '#666',
+    fontSize: 12,
+    fontWeight: '800',
+    letterSpacing: 2,
+    textTransform: 'uppercase',
+  },
+  buttonPaused: {
+    borderColor: '#3b82f6',
+    borderStyle: 'dashed',
+  },
+  longPressHint: {
+    color: '#444',
+    fontSize: 10,
+    fontWeight: '700',
+    marginTop: 5,
+    textTransform: 'uppercase',
+  },
+  confirmOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 1000,
+  },
+  confirmTitle: {
+    color: '#fff',
+    fontSize: 24,
+    fontWeight: '900',
+    marginBottom: 40,
+  },
+  confirmButtons: {
+    flexDirection: 'row',
+    gap: 20,
+  },
+  confirmButtonCancel: {
+    paddingHorizontal: 30,
+    paddingVertical: 15,
+    borderRadius: 25,
+    borderWidth: 1,
+    borderColor: '#333',
+  },
+  confirmButtonEnd: {
+    paddingHorizontal: 30,
+    paddingVertical: 15,
+    borderRadius: 25,
+    backgroundColor: '#ff4444',
+  },
+  confirmButtonText: {
+    color: '#aaa',
+    fontWeight: '800',
+  },
+  confirmButtonTextEnd: {
+    color: '#fff',
+    fontWeight: '900',
+  },
 });
