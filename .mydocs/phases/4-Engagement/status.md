@@ -17,3 +17,4 @@
 - [X] Points accumulate across sessions and persist.
 - [X] Bottom bar provides better thumb reachability.
 - [X] Success haptic triggers at 5:00.
+- [X] Web bundling fix (import.meta polyfill) applied.
