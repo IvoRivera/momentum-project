@@ -11,13 +11,23 @@ export default function Layout() {
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (nextAppState) => {
+      const { isActive, lastInteraction, stopTimer, isPaused, shieldCharges, pauseTimer, registerInteraction } = useTimerStore.getState();
+      
       if (nextAppState === 'active') {
-        const { isActive, lastInteraction, stopTimer } = useTimerStore.getState();
-        const inactiveMs = Date.now() - lastInteraction;
-        
-        // Ghost Stop: Background inactivity > 1 hour
-        if (isActive && inactiveMs > 3600000) {
-          stopTimer();
+        registerInteraction();
+        if (isPaused) {
+          pauseTimer(); // Resume if it was paused by shield
+        } else {
+          const inactiveMs = Date.now() - lastInteraction;
+          // Ghost Stop: Background inactivity > 1 hour
+          if (isActive && inactiveMs > 3600000) {
+            stopTimer();
+          }
+        }
+      } else {
+        // App goes to background
+        if (isActive && !isPaused && shieldCharges > 0) {
+          pauseTimer(); // Activate shield
         }
       }
     });
