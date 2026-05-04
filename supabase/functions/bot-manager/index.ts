@@ -8,7 +8,7 @@ const supabase = createClient(
   Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
 );
 
-Deno.serve(async (req) => {
+Deno.serve(async (req: Request) => {
   try {
     // 1. Get real presence
     const { count: realCount } = await supabase
@@ -76,7 +76,7 @@ Deno.serve(async (req) => {
       realCount: totalReal, 
       botCount: currentBots.length 
     }));
-  } catch (err) {
+  } catch (err: any) {
     return new Response(JSON.stringify({ error: err.message }), { status: 500 });
   }
 });
