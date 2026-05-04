@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { StyleSheet, Text, View, TouchableOpacity, AppState } from 'react-native';
+import { StyleSheet, Text, View, TouchableOpacity, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 
@@ -29,6 +29,16 @@ export default function TimerScreen() {
     }
     return () => clearInterval(interval);
   }, [isActive, tick, clientId]);
+
+  useEffect(() => {
+    if (Platform.OS === 'web') {
+      if (isActive) {
+        document.title = `${formatTime(elapsed)} - Momentum`;
+      } else {
+        document.title = 'Momentum';
+      }
+    }
+  }, [elapsed, isActive]);
 
   const handleStart = () => {
     if (!isActive && clientId) {
