@@ -13,10 +13,14 @@
 - **Refined UX (P4.1)**: Long-press stop, Tap-to-pause (Shields), and Desktop shortcuts.
 - **Session Insights**: Post-session summary with stats and user-defined focus tagging.
 - **Telemetry**: Event logging for session lifecycle and lobby interactions.
+- **Momentum Laws (P5/P6)**: 25m Banking, 60s/10m Pause Limits, Exponential Loss (10%/30%).
+- **High-Stakes UI**: Live Strike Indicators (I/II) and Expiry Countdown in Pause screen.
 
 ## ⚠️ Technical Debt
 - **Platform Metadata**: Telemetry miss platform context (Web vs Native).
 - **Bot Organic Drift**: **Simulated Users** lack realistic "break" intervals.
+- **Ghosting Logic**: Strike II -> Ghost Mode + Cooldown (Option B) need full impl.
+- **Interaction Logic**: `isGhosting` set to false in `tick` temporarily.
 
 ## 🐞 Known Bugs
 - All critical bugs (001-015) FIXED.

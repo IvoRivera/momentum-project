@@ -66,7 +66,7 @@ export const useTimerStore = create<TimerState>()(
 
   startTimer: async (clientId: string) => {
     // Initial state for rapid feedback
-    set({ isActive: true, elapsed: 0, points: 0, bankedPoints: 0, sessionFails: 0 });
+    set({ isActive: true, elapsed: 0, points: 0, bankedPoints: 0, sessionFails: 0, shieldCharges: 1 });
 
     const { data, error } = await supabase
       .from('sessions')
@@ -160,13 +160,22 @@ export const useTimerStore = create<TimerState>()(
         } else {
           // Strike!
           const newFails = sessionFails + 1;
-          let penalty = 0;
           if (newFails === 1) {
-            penalty = Math.floor(bankedPoints * 0.1) || 10;
-            set({ sessionFails: newFails, totalPoints: totalPoints - penalty, bankedPoints: bankedPoints - (Math.floor(bankedPoints * 0.1)), pauseStartTime: Date.now() });
+            const penalty = Math.max(10, Math.floor(bankedPoints * 0.1));
+            set({ 
+              sessionFails: newFails, 
+              totalPoints: Math.max(0, totalPoints - penalty), 
+              bankedPoints: Math.max(0, bankedPoints - Math.floor(bankedPoints * 0.1)), 
+              pauseStartTime: Date.now() 
+            });
           } else {
-            // 2nd Strike -> Terminal
-            get().stopTimer();
+            // 2nd Strike -> 30% Penalty + Terminal
+            const penalty = Math.floor(bankedPoints * 0.3);
+            set({ 
+              totalPoints: Math.max(0, totalPoints - penalty),
+              bankedPoints: Math.max(0, bankedPoints - penalty)
+            });
+            get().stopTimer('STRIKE_II');
           }
         }
       }
