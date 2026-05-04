@@ -1,4 +1,8 @@
-# Planning Guidelines (Discovery & Grilling)
+<!-- 
+  WHEN: Before starting a new task or phase. 
+  USE CASE: Defining domain logic, resolving ambiguities, and making hard-to-reverse decisions. 
+-->
+# 01 - Planning Guidelines (Discovery & Grilling)
 
 Workflow for defining and refining features before execution.
 
@@ -11,12 +15,13 @@ Workflow for defining and refining features before execution.
 - Propose precise canonical terms for new features.
 
 ## 3. Decision Log
-- Create **[docs/adr/]** for non-obvious choices.
-- Number sequentially (`0001-slug.md`).
+- **Rule:** Create at least one ADR per major Task [P0/P1] to document architecture.
+- Use **[docs/adr/]**. Number sequentially (`0001-slug.md`).
 
 ## 4. Phase Planning
 - Break large features into vertical slices (Tasks).
 - Assign priorities [P0], [P1], [P2].
+- **Rule:** Define 1 clear **Validation Metric** per Task (e.g., "Load time < 2s").
 - Define clear success criteria for each task.
 
 ## 5. Decision Checkpoint

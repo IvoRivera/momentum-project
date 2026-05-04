@@ -1,4 +1,8 @@
-# Execution & Tracking Guidelines (Coding & Implementation)
+<!-- 
+  WHEN: During the actual coding/implementation process. 
+  USE CASE: Executing vertical slices, logging changes, and maintaining version history. 
+-->
+# 02 - Execution & Tracking Guidelines (Coding & Implementation)
 
 Systematic flow for task execution and atomic logging.
 
@@ -8,7 +12,11 @@ Systematic flow for task execution and atomic logging.
 
 ## 2. Atomic Git Commits
 - Commit after every functional sub-task or task completion.
-- Format: `type(scope): concise description` (e.g., `feat(timer): implement Date.now diffing`).
+- Format: `type(scope): concise description`.
+  - `feat`: New functionality.
+  - `debt`: Technical debt cleanup.
+  - `fix`: Bug fix.
+  - `docs`: Documentation update.
 - Never batch multiple unrelated features in one commit.
 
 ## 3. Modification Log

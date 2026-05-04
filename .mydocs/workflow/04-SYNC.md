@@ -1,4 +1,10 @@
-# Sync Guidelines (Project State & Roadmap)
+<!-- 
+  WHEN: After review/refinement is settled. 
+  USE CASE: Updating the high-level project narrative and roadmap for long-term tracking. 
+-->
+# 04 - Sync Guidelines (Project State & Roadmap)
+
+**PREREQUISITE:** All tasks must pass **03 - REVIEW** before syncing.
 
 Maintaining the high-level project narrative and alignment.
 
@@ -17,5 +23,5 @@ Maintaining the high-level project narrative and alignment.
 ## 4. Final Reporting
 - Always report:
   - 1. Files modified.
-  - 2. Git commit hash (if available) or message.
+  - 2. Git commit hashes/messages.
   - 3. Next steps.
