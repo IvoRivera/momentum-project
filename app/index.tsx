@@ -9,7 +9,7 @@ import { usePresence } from '../src/hooks/usePresence';
 
 export default function TimerScreen() {
   const router = useRouter();
-  const { elapsed, isActive, startTimer, tick, syncSession } = useTimerStore();
+  const { elapsed, isActive, startTimer, stopTimer, tick, syncSession } = useTimerStore();
   const { clientId, initialize: initAuth } = useAuthStore();
   const { total: presenceCount } = usePresence();
 
@@ -40,10 +40,14 @@ export default function TimerScreen() {
     }
   }, [elapsed, isActive]);
 
-  const handleStart = () => {
-    if (!isActive && clientId) {
+  const handleToggle = () => {
+    if (clientId) {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      startTimer(clientId);
+      if (isActive) {
+        stopTimer();
+      } else {
+        startTimer(clientId);
+      }
     }
   };
 
@@ -66,7 +70,7 @@ export default function TimerScreen() {
 
       <TouchableOpacity 
         style={[styles.button, isActive && styles.buttonActive]} 
-        onPress={handleStart}
+        onPress={handleToggle}
         activeOpacity={0.8}
       >
         <Text style={styles.timerText}>{formatTime(elapsed)}</Text>

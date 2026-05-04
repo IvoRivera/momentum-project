@@ -8,4 +8,6 @@ Historical record of bugs discovered and fixed.
 | 002 | 2026-05-04 | [P1] | Timer resets on reload | FIXED | `feat(timer): sync session` |
 | 003 | 2026-05-04 | [P1] | Deno linting errors in Edge Function | FIXED | `c2c954c` |
 | 004 | 2026-05-04 | [P0] | Web build failing: missing babel-preset-expo | FIXED | `9771c7e` |
-| 005 | 2026-05-04 | [P0] | Runtime crash on Web: SecureStore not found | OPEN | - |
+| 005 | 2026-05-04 | [P0] | Runtime crash on Web: SecureStore not found | FIXED | `ed119bf` |
+| 006 | 2026-05-04 | [P0] | Timer cannot be paused/stopped | OPEN | - |
+| 007 | 2026-05-04 | [P0] | Lobby crash: presence callback after subscribe | OPEN | - |

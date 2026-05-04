@@ -35,10 +35,7 @@ export const usePresence = () => {
     channel
       .on('presence', { event: 'sync' }, () => {
         const state = channel.presenceState();
-        const realNames = Object.keys(state).map(k => `User ${k.slice(0, 4)}`);
         setRealCount(Object.keys(state).length);
-        // We'll merge bots and real in a more robust way if needed, 
-        // for now just update real count
       })
       .subscribe(async (status) => {
         if (status === 'SUBSCRIBED') {
@@ -52,8 +49,8 @@ export const usePresence = () => {
       .subscribe();
 
     return () => {
-      channel.unsubscribe();
-      botSubscription.unsubscribe();
+      supabase.removeChannel(channel);
+      supabase.removeChannel(botSubscription);
     };
   }, [clientId]);
 
