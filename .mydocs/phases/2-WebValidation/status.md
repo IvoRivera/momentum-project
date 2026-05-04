@@ -18,6 +18,7 @@
 - [x] Real presence count integration (`usePresence` hook).
 - [x] Global Lobby UI.
 - [x] Dynamic Tab Title (Web).
+- [x] Growth Telemetry (SQL-based).
 - [ ] Vercel Deployment (CI/CD trigger).
 - [ ] Bot drift/pause logic.
 

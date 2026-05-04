@@ -1,0 +1,82 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const ADJECTIVES = ["Combatiente", "Enfocado", "Supremo", "Silencioso", "Veloz", "Zen", "Productivo", "Curioso", "Atento"];
+const ANIMALS = ["Capybara", "Duck", "Awawa", "Awebo", "Racoon", "Pato", "Carpincho", "Zorro", "Gato"];
+
+const supabase = createClient(
+  Deno.env.get("SUPABASE_URL") ?? "",
+  Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+);
+
+Deno.serve(async (req) => {
+  try {
+    // 1. Get real presence
+    const { count: realCount } = await supabase
+      .from("sessions")
+      .select("*", { count: "exact", head: true })
+      .eq("status", "active");
+
+    const totalReal = realCount ?? 0;
+    const { data: bots } = await supabase.from("active_bots").select("*");
+    const currentBots = bots ?? [];
+
+    // 2. Logic: target between 3 and 7 focusers total
+    let targetBotCount = Math.max(3, 7 - totalReal);
+    
+    // 3. Update existing bots organically
+    for (const bot of currentBots) {
+      const rand = Math.random();
+      let newStatus = bot.status;
+      let newElapsed = bot.elapsed_seconds;
+
+      if (bot.status === 'active') {
+        newElapsed += 60;
+        // 5% chance to take a break
+        if (rand < 0.05 && newElapsed > 600) {
+          newStatus = 'paused';
+        }
+      } else if (bot.status === 'paused') {
+        // 20% chance to resume, 10% chance to finish session
+        if (rand < 0.20) {
+          newStatus = 'active';
+        } else if (rand < 0.30) {
+          await supabase.from("active_bots").delete().eq("id", bot.id);
+          continue;
+        }
+      }
+
+      await supabase
+        .from("active_bots")
+        .update({ 
+          elapsed_seconds: newElapsed,
+          status: newStatus,
+          last_heartbeat: new Date().toISOString()
+        })
+        .eq("id", bot.id);
+    }
+
+    // 4. Add new bots if below target
+    if (currentBots.length < targetBotCount) {
+      const diff = targetBotCount - currentBots.length;
+      for (let i = 0; i < diff; i++) {
+        const alias = `${ADJECTIVES[Math.floor(Math.random() * ADJECTIVES.length)]} ${ANIMALS[Math.floor(Math.random() * ANIMALS.length)]}`;
+        // New bots start at 0 or small randomized value
+        await supabase
+          .from("active_bots")
+          .insert({ 
+            alias, 
+            elapsed_seconds: Math.floor(Math.random() * 60),
+            status: 'active'
+          });
+      }
+    }
+
+    return new Response(JSON.stringify({ 
+      success: true, 
+      realCount: totalReal, 
+      botCount: currentBots.length 
+    }));
+  } catch (err) {
+    return new Response(JSON.stringify({ error: err.message }), { status: 500 });
+  }
+});
