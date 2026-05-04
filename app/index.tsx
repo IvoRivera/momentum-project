@@ -15,12 +15,17 @@ import Animated, {
   interpolateColor
 } from 'react-native-reanimated';
 
+import { AuthModal } from '../src/components/AuthModal';
+import { useAuth } from '../src/hooks/useAuth';
+
 const AnimatedTouchableOpacity = Animated.createAnimatedComponent(TouchableOpacity);
 
 export default function TimerScreen() {
   const router = useRouter();
+  const { signOut } = useAuth();
+  const [authVisible, setAuthVisible] = React.useState(false);
   const { elapsed, isActive, startTimer, stopTimer, tick, syncSession } = useTimerStore();
-  const { clientId, initialize: initAuth } = useAuthStore();
+  const { clientId, user, initialize: initAuth } = useAuthStore();
   const { total: presenceCount } = usePresence();
   
   const scale = useSharedValue(1);
@@ -110,6 +115,15 @@ export default function TimerScreen() {
       >
         <Text style={styles.presenceText}>● {presenceCount} {presenceCount === 1 ? 'persona enfocada' : 'personas enfocadas'}</Text>
       </TouchableOpacity>
+      
+      <TouchableOpacity 
+        style={styles.profileButton} 
+        onPress={() => user ? signOut() : setAuthVisible(true)}
+      >
+        <Text style={styles.profileText}>{user ? `${user.email?.split('@')[0]}` : 'Entrar'}</Text>
+      </TouchableOpacity>
+
+      <AuthModal visible={authVisible} onClose={() => setAuthVisible(false)} />
 
       <AnimatedTouchableOpacity 
         style={[styles.button, isActive && styles.buttonActive, animatedButtonStyle]} 
@@ -148,6 +162,20 @@ const styles = StyleSheet.create({
     borderRadius: 20,
   },
   presenceText: {
+    color: '#aaa',
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  profileButton: {
+    position: 'absolute',
+    top: 60,
+    right: 20,
+    backgroundColor: 'rgba(255,255,255,0.1)',
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    borderRadius: 20,
+  },
+  profileText: {
     color: '#aaa',
     fontSize: 14,
     fontWeight: '600',
