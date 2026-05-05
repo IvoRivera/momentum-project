@@ -333,7 +333,7 @@ export default function TimerScreen() {
       </View>
 
       <PauseOverlay 
-        visible={isPaused} 
+        visible={isPaused && !confirmStop} 
         onResume={pauseTimer} 
         onStop={handleStopIntent}
         elapsed={elapsed}
