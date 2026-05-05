@@ -27,3 +27,4 @@ Historical record of bugs discovered and fixed.
 | P06.5-021 | 2026-05-04 | [P1] | Missing `Modal` import in `index.tsx` | FIXED | `fix(index): import Modal` |
 | P06.5-022 | 2026-05-04 | [P0] | `PauseOverlay` occlusion of `confirmStop` | FIXED | `fix(index): hide pause on confirm` |
 | P06.5-023 | 2026-05-04 | [P1] | Unexpected auto-resume on reload | FIXED | `fix(timer): disable auto-resume` |
+| P06.5-024 | 2026-05-04 | [P1] | `isActive` used before declaration | FIXED | `fix(index): order hooks` |

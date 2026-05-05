@@ -56,23 +56,21 @@ export default function TimerScreen() {
       setPaywallVisible(true);
     }
   }, [shouldShowPaywall]);
-  useEffect(() => {
-    const handleUnload = () => {
-      if (isActive) {
-        // No async in unload, but we can try to send a Beacon or similar
-        // For now, reliance on syncSession to handle orphans is safer, 
-        // but user wants a clean slate.
-      }
-    };
-    window.addEventListener('beforeunload', handleUnload);
-    return () => window.removeEventListener('beforeunload', handleUnload);
-  }, [isActive]);
-
   const { 
     elapsed, isActive, isGhosting, isPaused, shieldCharges, points, lastTick, totalPoints,
     testMode, toggleTestMode,
     startTimer, stopTimer, pauseTimer, tick, syncSession 
   } = useTimerStore();
+
+  useEffect(() => {
+    const handleUnload = () => {
+      if (isActive) {
+        // No async in unload, but we can try to send a Beacon or similar
+      }
+    };
+    window.addEventListener('beforeunload', handleUnload);
+    return () => window.removeEventListener('beforeunload', handleUnload);
+  }, [isActive]);
   const pauseStartTime = useTimerStore(state => state.pauseStartTime);
   const sessionFails = useTimerStore(state => state.sessionFails);
   const bankedPoints = useTimerStore(state => state.bankedPoints);
