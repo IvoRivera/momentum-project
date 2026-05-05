@@ -58,6 +58,7 @@ export default function TimerScreen() {
   }, [shouldShowPaywall]);
   const { 
     elapsed, isActive, isGhosting, isPaused, shieldCharges, points, lastTick, totalPoints,
+    testMode, toggleTestMode,
     startTimer, stopTimer, pauseTimer, tick, syncSession 
   } = useTimerStore();
   const pauseStartTime = useTimerStore(state => state.pauseStartTime);
@@ -219,6 +220,12 @@ export default function TimerScreen() {
     >
       <View style={styles.persistentHeader}>
         <Text style={styles.userNameText}>{user?.email?.split('@')[0] || anonName}</Text>
+        <TouchableOpacity 
+          onPress={toggleTestMode}
+          style={{ marginLeft: 10, opacity: 0.3 }}
+        >
+          <Text style={{ color: 'white', fontSize: 10 }}>🧪 {testMode ? 'ON' : 'OFF'}</Text>
+        </TouchableOpacity>
       </View>
 
       {showWelcome && (
@@ -263,9 +270,14 @@ export default function TimerScreen() {
               )}
             </View>
           )}
-          <Text style={styles.buttonLabel}>
-            {isActive ? (isPaused ? 'PAUSADO' : (isMomentumReached ? 'MOMENTUM' : 'ENFOQUE')) : 'INICIAR'}
+          <Text style={[styles.buttonLabel, isGhosting && styles.buttonLabelGhost]}>
+            {isGhosting ? 'GHOST MODE' : (isActive ? (isPaused ? 'PAUSADO' : (isMomentumReached ? 'MOMENTUM' : 'ENFOQUE')) : 'INICIAR')}
           </Text>
+          {isGhosting && (
+            <Text style={styles.cooldownText}>
+              Penalización: {Math.max(0, Math.ceil((useTimerStore.getState().cooldownExpiry! - Date.now()) / 1000))}s
+            </Text>
+          )}
           {isActive && !isPaused && (
             <Text style={styles.longPressHint}>Mantén para finalizar</Text>
           )}
@@ -686,5 +698,14 @@ const styles = StyleSheet.create({
   confirmButtonTextEnd: {
     color: '#fff',
     fontWeight: '900',
+  },
+  buttonLabelGhost: {
+    color: '#888',
+  },
+  cooldownText: {
+    color: '#ff4444',
+    fontSize: 10,
+    fontWeight: '800',
+    marginTop: 4,
   },
 });

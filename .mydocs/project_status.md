@@ -13,8 +13,9 @@
 - **Refined UX (P4.1)**: Long-press stop, Tap-to-pause (Shields), and Desktop shortcuts.
 - **Session Insights**: Post-session summary with stats and user-defined focus tagging.
 - **Telemetry**: Event logging for session lifecycle and lobby interactions.
-- **Momentum Laws (P5/P6)**: 25m Banking, 60s/10m Pause Limits, Exponential Loss (10%/30%).
-- **High-Stakes UI**: Live Strike Indicators (I/II) and Expiry Countdown in Pause screen.
+- **Momentum Laws (P6)**: 25m Banking, 60s/10m Limits, Exponential Loss (10%/30%) + 10pt Flat Fee.
+- **High-Stakes UI**: Live Strike Indicators (I/II) and Expiry Countdown.
+- **Shield Start**: Every session begins with 1 Shield Charge for retention.
 
 ## ⚠️ Technical Debt
 - **Platform Metadata**: Telemetry miss platform context (Web vs Native).

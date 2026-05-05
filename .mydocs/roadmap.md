@@ -46,13 +46,25 @@
 - [ ] Global Leaderboard (Moved to Backlog)
 - [ ] Advanced Telemetry (Moved to Backlog)
 
-### Fase 6: Las Leyes del Momentum (Semana 6) - PLANNING
-- [ ] Ley de Depósito (Banking every 25m)
-- [ ] Sistema de Strikes (10%/30% Penalties)
-- [ ] Límites de Pausa Dinámicos (1m/10m)
-- [ ] UI de Tensión (Puntos Pendientes 🔒)
+### Fase 6: Las Leyes del Momentum (Semana 6) - DONE
+- [x] **Phase 6: The Momentum Laws** ([Summary](./phases/6-MomentumLaws/SUMMARY.md))
+- [x] Ley de Depósito (Banking every 25m)
+- [x] Sistema de Strikes (10%/30% Penalties)
+- [x] Límites de Pausa Dinámicos (1m/10m)
+- [x] UI de Tensión (Puntos Pendientes 🔒)
+
+### Fase 6.5: Validacion & Chaos Testing - ACTIVE
+- [ ] **Phase 6.5: System Validation** [IN_PROGRESS]
+- [ ] Banking/Strike Edge Case Verification
+- [ ] Auth History Migration Check
+- [ ] Multi-tab Sync Stability
+
+### Fase 7: Engagement Loop (Semana 7) - IDLE
+- [ ] **Phase 7: Engagement Loop** (Badges, Streaks, Ghost Mode)
 
 ## Backlog (Unordered)
+- **[Phase 6]** Sound/Visual cues for imminent Strike (countdown < 10s).
+- **[Phase 7]** Integration of "Focus Streaks" into Banking logic.
 - **[Phase 3]** Tiered subscription integration (Stripe/RevenueCat).
 - **[Phase 4]** Swipe-down gesture for universal modal closing.
 - **[Phase 5]** Group Challenges (Shared focus goals).

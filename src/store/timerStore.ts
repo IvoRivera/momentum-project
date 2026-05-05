@@ -22,6 +22,9 @@ interface TimerState {
   pauseStartTime: number | null;
   lastInteraction: number;
   lastTick: number;
+  testMode: boolean;
+  cooldownExpiry: number | null;
+  toggleTestMode: () => void;
   startTimer: (clientId: string) => Promise<void>;
   stopTimer: (tag?: string) => Promise<void>;
   pauseTimer: () => void;
@@ -54,6 +57,9 @@ export const useTimerStore = create<TimerState>()(
       pauseStartTime: null,
       lastInteraction: Date.now(),
       lastTick: Date.now(),
+      testMode: false,
+      cooldownExpiry: null,
+      toggleTestMode: () => set((state) => ({ testMode: !state.testMode })),
       registerInteraction: () => set({ lastInteraction: Date.now() }),
       pauseTimer: () => {
         const { isActive, isPaused } = get();
@@ -65,8 +71,19 @@ export const useTimerStore = create<TimerState>()(
       },
 
   startTimer: async (clientId: string) => {
+    const { cooldownExpiry } = get();
+    const ghosting = !!(cooldownExpiry && Date.now() < cooldownExpiry);
+    
     // Initial state for rapid feedback
-    set({ isActive: true, elapsed: 0, points: 0, bankedPoints: 0, sessionFails: 0, shieldCharges: 1 });
+    set({ 
+      isActive: true, 
+      isGhosting: ghosting,
+      elapsed: 0, 
+      points: 0, 
+      bankedPoints: 0, 
+      sessionFails: 0, 
+      shieldCharges: 1 
+    });
 
     const { data, error } = await supabase
       .from('sessions')
@@ -140,7 +157,8 @@ export const useTimerStore = create<TimerState>()(
       bankedPoints: 0,
       points: 0,
       sessionFails: 0,
-      pauseStartTime: null
+      pauseStartTime: null,
+      cooldownExpiry: tag === 'STRIKE_II' ? Date.now() + (get().testMode ? 30000 : 300000) : state.cooldownExpiry
     }));
   },
 
@@ -150,7 +168,8 @@ export const useTimerStore = create<TimerState>()(
 
     if (isPaused && pauseStartTime) {
       const pauseDuration = Math.floor((Date.now() - pauseStartTime) / 1000);
-      const limit = (startTime && (Math.floor((Date.now() - startTime) / 1000) < 1500)) ? 60 : 600;
+      const limitRaw = (startTime && (Math.floor((Date.now() - startTime) / 1000) < (get().testMode ? 25 : 1500))) ? 60 : 600;
+      const limit = get().testMode ? (limitRaw === 60 ? 5 : 10) : limitRaw;
 
       if (pauseDuration > limit) {
         if (shieldCharges > 0) {
@@ -184,25 +203,29 @@ export const useTimerStore = create<TimerState>()(
     }
 
     const newElapsed = Math.floor((Date.now() - startTime) / 1000);
+    const bankThreshold = get().testMode ? 25 : 1500;
     
-    // Banking Law: Every 1500s (25m)
-    if (newElapsed > 0 && newElapsed % 1500 === 0) {
+    // Banking Law: Every 25m (or 25s in test)
+    if (newElapsed > 0 && newElapsed % bankThreshold === 0 && !get().isGhosting) {
       const blockPoints = 25; // 1 pt per min
       set((state) => ({
         bankedPoints: state.bankedPoints + blockPoints,
         totalPoints: state.totalPoints + blockPoints,
         points: 0,
-        shieldCharges: Math.min(2, state.shieldCharges + 1) // Shield earned on bank
       }));
+    } else if (!get().isGhosting) {
+      // Normal point gain
+      const newPoints = Math.floor(newElapsed / 60);
+      if (newPoints !== points) {
+        set({ points: newPoints });
+      }
     }
 
-    // Pending points (for UI)
-    const pendingPoints = Math.floor((newElapsed % 1500) / 60);
-
+    const expiry = get().cooldownExpiry;
+    const isGhostingNow = !!(expiry && Date.now() < expiry);
     set({ 
       elapsed: newElapsed,
-      points: pendingPoints,
-      isGhosting: false,
+      isGhosting: isGhostingNow,
       lastTick: Date.now()
     });
 
