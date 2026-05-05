@@ -171,10 +171,7 @@ const styles = StyleSheet.create({
     borderRadius: 30,
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#fff',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.3,
-    shadowRadius: 15,
+    boxShadow: '0px 0px 15px rgba(255, 255, 255, 0.3)',
   },
   resumeButtonText: {
     color: '#000',

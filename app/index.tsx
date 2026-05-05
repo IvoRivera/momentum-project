@@ -59,7 +59,7 @@ export default function TimerScreen() {
   const { 
     elapsed, isActive, isGhosting, isPaused, shieldCharges, points, lastTick, totalPoints,
     testMode, toggleTestMode,
-    startTimer, stopTimer, pauseTimer, tick, syncSession 
+    startTimer, stopTimer, pauseTimer, tick, syncSession, syncPoints 
   } = useTimerStore();
 
   useEffect(() => {
@@ -77,6 +77,10 @@ export default function TimerScreen() {
   const { clientId, anonName, user, initialize: initAuth } = useAuthStore();
   const { total: presenceCount } = usePresence();
   const [showWelcome, setShowWelcome] = React.useState(false);
+
+  useEffect(() => {
+    if (user) syncPoints();
+  }, [user]);
 
   useEffect(() => {
     if (anonName && !user) {
@@ -101,22 +105,31 @@ export default function TimerScreen() {
     }
   }, [isActive]);
 
-  const animatedButtonStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: scale.value }],
-    opacity: withTiming(isGhosting ? 0.3 : 1),
-    shadowOpacity: withTiming(isActive ? 0.5 : 0),
-    shadowRadius: withTiming(isActive ? 20 : 0),
-    shadowColor: interpolateColor(
-      elapsed,
-      [0, 300],
-      ['#4ade80', '#fbbf24'] // Green to Gold
-    ),
-    borderColor: interpolateColor(
+  const animatedButtonStyle = useAnimatedStyle(() => {
+    const shadowColor = interpolateColor(
       elapsed,
       [0, 300],
       ['#4ade80', '#fbbf24']
-    )
-  }));
+    );
+
+    return {
+      transform: [{ scale: scale.value }],
+      opacity: withTiming(isGhosting ? 0.3 : 1),
+      ...(Platform.OS !== 'web' ? {
+        shadowOpacity: withTiming(isActive ? 0.5 : 0),
+        shadowRadius: withTiming(isActive ? 20 : 0),
+        shadowColor,
+      } : {
+        // Simple boxShadow for web if desired, or skip to avoid warnings
+        boxShadow: isActive ? `0px 0px 20px ${shadowColor}` : 'none'
+      }),
+      borderColor: interpolateColor(
+        elapsed,
+        [0, 300],
+        ['#4ade80', '#fbbf24']
+      )
+    };
+  });
 
   useEffect(() => {
     initAuth().then(() => {

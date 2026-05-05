@@ -33,27 +33,18 @@ export const usePresenceStore = create<PresenceState>((set, get) => ({
     }
   },
 
-  syncBots: async () => {
-    // Trigger bot manager if needed (every sync check)
-    supabase.functions.invoke('bot-manager').then();
-
-    const { data, count } = await supabase
-      .from('active_bots')
-      .select('id, alias, elapsed_seconds')
-      .eq('status', 'active');
-    
-    set({ 
-      botCount: count || 0, 
-      botFocusers: data?.map(b => ({ id: b.id, name: b.alias, elapsed: b.elapsed_seconds })) || [] 
-    });
-  },
-
-  init: (clientId: string, name: string) => {
+  init: (clientId: string, name: string, roomId?: string) => {
     const { channel: existing, botChannel: existingBot } = get();
-    if (existing) return;
+    
+    // Cleanup existing to switch rooms if necessary
+    if (existing) {
+      supabase.removeChannel(existing);
+    }
+
+    const channelName = roomId ? `room:${roomId}` : 'global-lobby';
 
     // 1. Presence Channel
-    const channel = supabase.channel('global-lobby', {
+    const channel = supabase.channel(channelName, {
       config: { presence: { key: clientId } }
     });
 
@@ -83,17 +74,45 @@ export const usePresenceStore = create<PresenceState>((set, get) => ({
     // 2. Bot Sync Channel (Postgres Changes)
     if (!existingBot) {
       const botChannel = supabase.channel('bot-sync')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'active_bots' }, () => get().syncBots())
+        .on('postgres_changes', { 
+          event: '*', 
+          schema: 'public', 
+          table: 'active_bots',
+          filter: roomId ? `room_id=eq.${roomId}` : undefined
+        }, () => get().syncBots(roomId))
         .subscribe();
       set({ botChannel });
     }
 
-    get().syncBots();
+    get().syncBots(roomId);
     set({ channel });
 
     if (!botTickInterval) {
       botTickInterval = setInterval(() => get().tickBots(), 1000);
     }
+  },
+
+  syncBots: async (roomId?: string) => {
+    // Trigger bot manager
+    supabase.functions.invoke('bot-manager', { body: { roomId } }).then();
+
+    let query = supabase
+      .from('active_bots')
+      .select('id, alias, elapsed_seconds')
+      .eq('status', 'active');
+    
+    if (roomId) {
+      query = query.eq('room_id', roomId);
+    } else {
+      query = query.is('room_id', null);
+    }
+
+    const { data, count } = await query;
+    
+    set({ 
+      botCount: count || 0, 
+      botFocusers: data?.map(b => ({ id: b.id, name: b.alias, elapsed: b.elapsed_seconds })) || [] 
+    });
   },
 
   tickBots: () => {

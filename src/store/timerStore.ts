@@ -7,6 +7,7 @@ import { logEvent } from '../lib/telemetry';
 import { useAuthStore } from './authStore';
 import { usePresenceStore } from './presenceStore';
 import { checkRankGate } from '../lib/progression';
+import { applyStrike, calculateXP } from '../lib/momentum_laws';
 
 interface TimerState {
   elapsed: number;
@@ -209,8 +210,7 @@ export const useTimerStore = create<TimerState>()(
 
     if (sessionId && !sessionId.startsWith('local-')) {
       const minutes = Math.floor(elapsed / 60);
-      const xpMultiplier = sessionFails > 0 ? 0.5 : 1;
-      const sessionXp = Math.floor(minutes * xpMultiplier);
+      const sessionXp = calculateXP(minutes, sessionFails > 0);
 
       await supabase
         .from('sessions')
@@ -275,30 +275,20 @@ export const useTimerStore = create<TimerState>()(
       const limit = get().testMode ? (limitRaw === 60 ? 5 : 10) : limitRaw;
 
       if (pauseDuration > limit) {
-        if (shieldCharges > 0) {
-          // Consume shield to extend or ignore? 
-          // Spec says: Shield prevents the fail. 
-          set({ shieldCharges: shieldCharges - 1, pauseStartTime: Date.now() }); // Reset pause timer
-        } else {
-          // Strike!
-          const newFails = sessionFails + 1;
-          if (newFails === 1) {
-            const penalty = Math.max(10, Math.floor(bankedPoints * 0.1));
-            set({ 
-              sessionFails: newFails, 
-              totalPoints: Math.max(0, totalPoints - penalty), 
-              bankedPoints: Math.max(0, bankedPoints - Math.floor(bankedPoints * 0.1)), 
-              pauseStartTime: Date.now() 
-            });
-          } else {
-            // 2nd Strike -> 30% Penalty + Terminal
-            const penalty = Math.floor(bankedPoints * 0.3);
-            set({ 
-              totalPoints: Math.max(0, totalPoints - penalty),
-              bankedPoints: Math.max(0, bankedPoints - penalty)
-            });
-            get().stopTimer('STRIKE_II');
-          }
+        const { newState, terminal, penalty } = applyStrike({
+          bankedPoints,
+          totalPoints,
+          sessionFails,
+          shieldCharges
+        });
+
+        set({ 
+          ...newState,
+          pauseStartTime: terminal ? null : Date.now() 
+        });
+
+        if (terminal) {
+          get().stopTimer('STRIKE_II');
         }
       }
       set({ startTime: startTime + 1000, lastTick: Date.now() });

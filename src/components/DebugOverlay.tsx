@@ -10,7 +10,7 @@ export const DebugOverlay = () => {
   if (!__DEV__) return null;
 
   return (
-    <View style={styles.container} pointerEvents="none">
+    <View style={[styles.container, { pointerEvents: 'none' }]}>
       <Text style={styles.title}>DEV DEBUG</Text>
       <Text style={styles.text}>Client: {clientId?.slice(0, 8)}...</Text>
       <Text style={styles.text}>Active: {isActive ? 'YES' : 'NO'}</Text>
