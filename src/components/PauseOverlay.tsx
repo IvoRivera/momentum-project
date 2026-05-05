@@ -1,7 +1,6 @@
 import React from 'react';
-import { StyleSheet, Text, View, TouchableOpacity, Platform } from 'react-native';
+import { StyleSheet, Text, View, TouchableOpacity, Modal } from 'react-native';
 import { BlurView } from 'expo-blur';
-import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
 interface PauseOverlayProps {
   visible: boolean;
@@ -20,28 +19,39 @@ export const PauseOverlay = ({
 }: PauseOverlayProps) => {
   if (!visible) return null;
 
-  const formatTime = (seconds: number) => {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  const getStatusColor = () => {
+    if (remainingPauseTime <= 10) return '#ef4444'; // Red
+    if (remainingPauseTime <= 30) return '#f97316'; // Orange
+    if (remainingPauseTime <= 50) return '#eab308'; // Yellow
+    return '#4ade80'; // Green
+  };
+
+  const getStatusMessage = () => {
+    if (remainingPauseTime <= 0) return 'DEDUCCIÓN APLICADA';
+    if (remainingPauseTime <= 10) {
+      const penalty = fails === 0 ? '10 PTS' : '30%';
+      return `¡STRIKE INMINENTE! (${penalty})`;
+    }
+    if (remainingPauseTime <= 30) {
+      const penalty = fails === 0 ? '10 pts' : '30%';
+      return `Pérdida de ${penalty} pronto`;
+    }
+    if (remainingPauseTime <= 50) return 'Pausa terminando...';
+    return 'Momento de respiro';
   };
 
   return (
-    <Animated.View 
-      entering={FadeIn.duration(300)} 
-      exiting={FadeOut.duration(300)} 
-      style={StyleSheet.absoluteFill}
-    >
+    <Modal visible={visible} transparent animationType="fade">
       <BlurView intensity={80} tint="dark" style={styles.container}>
         <View style={styles.content}>
-          <Text style={styles.title}>Momentum Pausado</Text>
+          <Text style={[styles.statusMessage, { color: getStatusColor() }]}>
+            {getStatusMessage()}
+          </Text>
           
-          <View style={styles.countdownBox}>
-            <Text style={styles.countdownLabel}>REGRESA EN</Text>
-            <Text style={[styles.countdownValue, remainingPauseTime < 10 && { color: '#ff4444' }]}>
-              {formatTime(remainingPauseTime)}
-            </Text>
-          </View>
+          <Text style={styles.title}>REGRESA EN</Text>
+          <Text style={[styles.timer, remainingPauseTime <= 10 && styles.timerUrgent]}>
+            {remainingPauseTime}s
+          </Text>
 
           <View style={styles.statsContainer}>
             <View style={styles.statBox}>
@@ -81,7 +91,7 @@ export const PauseOverlay = ({
           </View>
         </View>
       </BlurView>
-    </Animated.View>
+    </Modal>
   );
 };
 
@@ -95,48 +105,34 @@ const styles = StyleSheet.create({
     width: '85%',
     alignItems: 'center',
   },
-  title: {
-    color: '#fff',
-    fontSize: 24,
+  statusMessage: {
+    fontSize: 14,
     fontWeight: '900',
-    letterSpacing: -0.5,
-    marginBottom: 20,
+    letterSpacing: 1.5,
+    marginBottom: 10,
+    textTransform: 'uppercase',
   },
-  countdownBox: {
-    alignItems: 'center',
-    marginBottom: 40,
-  },
-  countdownLabel: {
+  title: {
     color: '#666',
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: '800',
     letterSpacing: 2,
+    marginBottom: 5,
   },
-  countdownValue: {
+  timer: {
     color: '#fff',
-    fontSize: 48,
+    fontSize: 72,
     fontWeight: '900',
+    marginBottom: 40,
+  },
+  timerUrgent: {
+    color: '#ff4444',
   },
   statsContainer: {
     flexDirection: 'row',
     justifyContent: 'space-around',
     width: '100%',
     marginBottom: 40,
-  },
-  strikesContainer: {
-    backgroundColor: 'rgba(255, 68, 68, 0.2)',
-    paddingHorizontal: 20,
-    paddingVertical: 5,
-    borderRadius: 15,
-    marginBottom: 30,
-    borderWidth: 1,
-    borderColor: '#ff4444',
-  },
-  strikeText: {
-    color: '#ff4444',
-    fontSize: 16,
-    fontWeight: '900',
-    letterSpacing: 2,
   },
   statBox: {
     alignItems: 'center',
@@ -152,6 +148,21 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     marginTop: 4,
     letterSpacing: 1,
+  },
+  strikesContainer: {
+    backgroundColor: 'rgba(255, 68, 68, 0.2)',
+    paddingHorizontal: 20,
+    paddingVertical: 5,
+    borderRadius: 15,
+    marginBottom: 30,
+    borderWidth: 1,
+    borderColor: '#ff4444',
+  },
+  strikeText: {
+    color: '#ff4444',
+    fontSize: 16,
+    fontWeight: '900',
+    letterSpacing: 2,
   },
   resumeButton: {
     width: 220,

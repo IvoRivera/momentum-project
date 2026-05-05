@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { StyleSheet, Text, View, TouchableOpacity, Platform, PanResponder } from 'react-native';
+import { StyleSheet, Text, View, TouchableOpacity, Platform, PanResponder, Modal } from 'react-native';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { BlurView } from 'expo-blur';
@@ -351,7 +351,7 @@ export default function TimerScreen() {
         points={lastSummaryData.points}
       />
 
-      {confirmStop && (
+      <Modal visible={confirmStop} transparent animationType="fade">
         <BlurView intensity={90} tint="dark" style={styles.confirmOverlay}>
           <Text style={styles.confirmTitle}>¿Finalizar sesión?</Text>
           <View style={styles.confirmButtons}>
@@ -363,7 +363,7 @@ export default function TimerScreen() {
             </TouchableOpacity>
           </View>
         </BlurView>
-      )}
+      </Modal>
     </View>
   );
 }

@@ -24,3 +24,4 @@ Historical record of bugs discovered and fixed.
 | 018 | 2026-05-04 | [P0] | Syntax errors & missing references in index.tsx | FIXED | `fix(index): refs & tags [Human Verified]` |
 | P06-019 | 2026-05-04 | [P0] | [`startTimer` UNIQUE constraint failure](./debugging/PHASE-06-BUG-001-timer-restart/) | FIXED | `028cd1f` |
 | P06.5-020 | 2026-05-04 | [P1] | `timerStore.ts` null error at L224 | FIXED | `fix(timer): narrow expiry` |
+| P06.5-021 | 2026-05-04 | [P1] | Missing `Modal` import in `index.tsx` | FIXED | `fix(index): import Modal` |
