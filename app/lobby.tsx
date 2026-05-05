@@ -12,11 +12,16 @@ export default function LobbyScreen() {
   const router = useRouter();
   const { focusers, total } = usePresence();
   const { clientId } = useAuthStore();
-  const { totalPoints, shieldCharges } = useTimerStore();
+  const { totalPoints, shieldCharges, level, totalXp, isGated } = useTimerStore();
+
+  const { roomId } = useTimerStore();
 
   React.useEffect(() => {
-    if (clientId) logEvent(clientId, 'lobby_view');
-  }, [clientId]);
+    if (clientId) logEvent(clientId, 'lobby_view', { roomId });
+  }, [clientId, roomId]);
+
+  // Squad logic: Max 5
+  const squadFocusers = focusers.slice(0, 5);
 
   return (
     <View style={styles.container}>
@@ -25,8 +30,8 @@ export default function LobbyScreen() {
           <Text style={styles.backButton}>←</Text>
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
-          <Text style={styles.title}>Lobby Global</Text>
-          <Text style={styles.subtitle}>{total} Focusers activos</Text>
+          <Text style={styles.title}>{roomId ? 'Mi Squad' : 'Lobby Global'}</Text>
+          <Text style={styles.subtitle}>{roomId ? 'Enfoque en equipo' : `${total} Focusers activos`}</Text>
         </View>
         <View style={styles.headerStats}>
           <View style={styles.pointsBadge}>
@@ -35,11 +40,14 @@ export default function LobbyScreen() {
           <View style={[styles.shieldBadge, shieldCharges === 0 && { opacity: 0.3 }]}>
             <Text style={styles.shieldText}>🛡️ {shieldCharges}</Text>
           </View>
+          <View style={[styles.levelBadge, isGated && styles.gatedBadge]}>
+            <Text style={styles.levelText}>LV {level}{isGated ? ' 🔒' : ''}</Text>
+          </View>
         </View>
       </View>
 
       <FlatList
-        data={focusers}
+        data={squadFocusers}
         keyExtractor={(item) => item.id}
         renderItem={({ item, index }) => (
           <Animated.View 
@@ -140,6 +148,23 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '800',
   },
+  levelBadge: {
+    backgroundColor: 'rgba(168, 85, 247, 0.1)',
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: 'rgba(168, 85, 247, 0.2)',
+  },
+  gatedBadge: {
+    borderColor: '#ef4444',
+    backgroundColor: 'rgba(239, 68, 68, 0.1)',
+  },
+  levelText: {
+    color: '#a855f7',
+    fontSize: 12,
+    fontWeight: '800',
+  },
   listContent: {
     paddingHorizontal: 20,
     paddingBottom: 40,
@@ -153,10 +178,7 @@ const styles = StyleSheet.create({
   },
   selfCardWrapper: {
     borderColor: '#4ade80',
-    shadowColor: '#4ade80',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.5,
-    shadowRadius: 10,
+    boxShadow: '0px 0px 10px rgba(74, 222, 128, 0.5)',
     elevation: 5,
   },
   focuserCard: {
