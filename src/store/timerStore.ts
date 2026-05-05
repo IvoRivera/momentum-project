@@ -6,6 +6,7 @@ import { supabase } from '../lib/supabase';
 import { logEvent } from '../lib/telemetry';
 import { useAuthStore } from './authStore';
 import { usePresenceStore } from './presenceStore';
+import { checkRankGate } from '../lib/progression';
 
 interface TimerState {
   elapsed: number;
@@ -24,12 +25,19 @@ interface TimerState {
   lastTick: number;
   testMode: boolean;
   cooldownExpiry: number | null;
+  roomId: string | null;
+  roomCode: string | null;
+  totalXp: number;
+  completedSessions: number;
+  level: number;
+  isGated: boolean;
   toggleTestMode: () => void;
   startTimer: (clientId: string) => Promise<void>;
   stopTimer: (tag?: string) => Promise<void>;
   pauseTimer: () => void;
   tick: (clientId: string) => void;
   syncSession: (clientId: string) => Promise<void>;
+  syncPoints: () => Promise<void>;
   resetTimer: () => void;
   registerInteraction: () => void;
 }
@@ -46,6 +54,8 @@ export const useTimerStore = create<TimerState>()(
       elapsed: 0,
       isActive: false,
       sessionId: null,
+      roomId: null,
+      roomCode: null,
       startTime: null,
       isGhosting: false,
       isPaused: false,
@@ -59,6 +69,10 @@ export const useTimerStore = create<TimerState>()(
       lastTick: Date.now(),
       testMode: false,
       cooldownExpiry: null,
+      totalXp: 0,
+      completedSessions: 0,
+      level: 1,
+      isGated: false,
       toggleTestMode: () => set((state) => ({ testMode: !state.testMode })),
       registerInteraction: () => set({ lastInteraction: Date.now() }),
       pauseTimer: () => {
@@ -85,24 +99,88 @@ export const useTimerStore = create<TimerState>()(
       shieldCharges: 1 
     });
 
+    // Matchmaking: Find public room with < 5 users
+    let finalRoomId = null;
+    let finalRoomCode: string | null = null;
+
+    try {
+      // 1. Get counts of active sessions grouped by room
+      const { data: counts } = await supabase
+        .from('sessions')
+        .select('room_id')
+        .eq('status', 'active')
+        .not('room_id', 'is', null);
+
+      const roomCounts: Record<string, number> = {};
+      counts?.forEach(s => {
+        if (s.room_id) roomCounts[s.room_id] = (roomCounts[s.room_id] || 0) + 1;
+      });
+
+      // 2. Find public room with space
+      const { data: publicRooms } = await supabase
+        .from('rooms')
+        .select('id')
+        .eq('type', 'public');
+
+      const availableRoom = publicRooms?.find(r => (roomCounts[r.id] || 0) < 5);
+
+      if (availableRoom) {
+        finalRoomId = availableRoom.id;
+        // Fetch short_code for existing room
+        const { data: r } = await supabase.from('rooms').select('short_code').eq('id', finalRoomId).single();
+        finalRoomCode = r?.short_code || null;
+      } else {
+        // 3. Create new room
+        const shortCode = Math.random().toString(36).substring(2, 8).toUpperCase();
+        const { data: newRoom } = await supabase
+          .from('rooms')
+          .insert({ short_code: shortCode, type: 'public' })
+          .select()
+          .single();
+        if (newRoom) {
+          finalRoomId = newRoom.id;
+          finalRoomCode = newRoom.short_code;
+        }
+      }
+    } catch (err) {
+      console.error('Matchmaking error:', err);
+    }
+
     const { data, error } = await supabase
       .from('sessions')
-      .insert({ client_id: clientId, status: 'active' })
+      .insert({ client_id: clientId, status: 'active', room_id: finalRoomId })
       .select()
       .single();
 
     if (!error && data) {
       set({ 
         sessionId: data.id, 
+        roomId: finalRoomId,
+        roomCode: finalRoomCode,
         startTime: new Date(data.started_at).getTime(),
       });
-      logEvent(clientId, 'session_start');
-    } else {
-      // Fallback for offline or error
-      set({ 
-        sessionId: `local-${Date.now()}`,
-        startTime: Date.now()
-      });
+    }
+
+    // Step 4: Apply Buffs from equipped assets
+    const user = useAuthStore.getState().user;
+    if (user) {
+      try {
+        const { data: assets } = await supabase
+          .from('user_assets')
+          .select('asset_id')
+          .eq('user_id', user.id)
+          .eq('equipped', true);
+        
+        if (assets && assets.length > 0) {
+          // Asset Logic: 'hat_shield_01' grants +1 initial shield
+          const hasShieldHat = assets.some(a => a.asset_id === 'hat_shield_01');
+          if (hasShieldHat) {
+            set((state) => ({ shieldCharges: state.shieldCharges + 1 }));
+          }
+        }
+      } catch (err) {
+        console.error('Buff application error:', err);
+      }
     }
   },
 
@@ -125,22 +203,52 @@ export const useTimerStore = create<TimerState>()(
     }
   },
   stopTimer: async (tag?: string) => {
-    const { sessionId, elapsed } = get();
+    const { sessionId, elapsed, sessionFails, bankedPoints } = get();
     const clientId = useAuthStore.getState().clientId;
+    const user = useAuthStore.getState().user;
 
-    if (sessionId) {
+    if (sessionId && !sessionId.startsWith('local-')) {
+      const minutes = Math.floor(elapsed / 60);
+      const xpMultiplier = sessionFails > 0 ? 0.5 : 1;
+      const sessionXp = Math.floor(minutes * xpMultiplier);
+
       await supabase
         .from('sessions')
         .update({ 
           duration_seconds: elapsed, 
           ended_at: new Date().toISOString(),
           status: 'completed',
-          label: tag || null 
+          label: tag || null,
+          points_earned: get().points
         })
         .eq('id', sessionId);
       
+      if (user) {
+        // Update Profile with XP and increment session count
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('total_xp, completed_sessions')
+          .eq('id', user.id)
+          .single();
+
+        if (profile) {
+          await supabase
+            .from('profiles')
+            .update({ 
+              total_xp: profile.total_xp + sessionXp,
+              completed_sessions: profile.completed_sessions + 1
+            })
+            .eq('id', user.id);
+        }
+      }
+
       if (clientId) {
-        logEvent(clientId, 'session_complete', { duration: elapsed, points: get().points, tag });
+        logEvent(clientId, 'session_complete', { 
+          duration: elapsed, 
+          points: get().points, 
+          xp: sessionXp,
+          tag 
+        });
       }
     }
     set((state) => ({ 
@@ -203,11 +311,25 @@ export const useTimerStore = create<TimerState>()(
     // Banking Law: Every 25m (or 25s in test)
     if (newElapsed > 0 && newElapsed % bankThreshold === 0 && !get().isGhosting) {
       const blockPoints = 25; // 1 pt per min
+      const newTotal = get().totalPoints + blockPoints;
+      
       set((state) => ({
         bankedPoints: state.bankedPoints + blockPoints,
-        totalPoints: state.totalPoints + blockPoints,
+        totalPoints: newTotal,
         points: 0,
       }));
+
+      // Push to DB if logged in
+      const user = useAuthStore.getState().user;
+      if (user) {
+        // Fetch current shards and update
+        supabase.from('profiles').select('shards').eq('id', user.id).single().then(({ data }) => {
+          supabase.from('profiles').update({ 
+            total_points: newTotal,
+            shards: (data?.shards || 0) + 2
+          }).eq('id', user.id).then();
+        });
+      }
     } else if (!get().isGhosting) {
       // Normal point gain
       const newPoints = Math.floor(newElapsed / 60);
@@ -225,8 +347,38 @@ export const useTimerStore = create<TimerState>()(
     });
 
     // Heartbeat every 60s
-    if (sessionId && newElapsed % 60 === 0 && newElapsed > 0) {
+    if (sessionId && !sessionId.startsWith('local-') && newElapsed % 60 === 0 && newElapsed > 0) {
       supabase.from('sessions').update({ duration_seconds: newElapsed }).eq('id', sessionId).then();
+    }
+  },
+
+  syncPoints: async () => {
+    const user = useAuthStore.getState().user;
+    if (!user) return;
+    
+    const { totalPoints: localPoints } = get();
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('total_points, total_xp, shards, gems, completed_sessions')
+      .eq('id', user.id)
+      .maybeSingle();
+    
+    if (!error && data) {
+      if (data.total_points === 0 && localPoints > 0) {
+        // Migration: User just signed up and has local points
+        await supabase.from('profiles').update({ total_points: localPoints }).eq('id', user.id);
+      } else {
+        // Sync: Overwrite with DB points (authoritative)
+        set({ totalPoints: data.total_points });
+      }
+      
+      const { level, isGated } = checkRankGate(data.total_xp, data.completed_sessions);
+      set({ 
+        totalXp: data.total_xp, 
+        completedSessions: data.completed_sessions,
+        level,
+        isGated
+      });
     }
   },
 
