@@ -6,26 +6,25 @@
 
 Workflow for defining and refining features before execution.
 
-## 1. Discovery Phase
-- Use `grill-with-docs` skill to stress-test new plans.
+## 1. Discovery & Grilling
+- **Mandatory:** Use `grill-me` skill to stress-test new plans.
 - Identify core domain concepts and update **[CONTEXT.md]**.
+- **Delegation Check:** Identify which parts of the plan can be handled by `cavecrew` subagents.
 
 ## 2. Terminology & Glossary
 - Challenge fuzzy language (e.g., "account" vs "User").
 - Propose precise canonical terms for new features.
 
-## 3. Decision Log
+## 3. Decision Log (ADRs)
 - **Rule:** Create at least one ADR per major Task [P0/P1] to document architecture.
 - Use **[.mydocs/adr/]**. Number sequentially (`0001-slug.md`).
 
 ## 4. Phase Planning
-- Review **[roadmap.md#Backlog]** for relevant items to pull into the current phase.
-- Break large features into vertical slices (Tasks).
-- **Mandatory:** Create/update **[.mydocs/phases/<current-phase>/spec.md]** with technical requirements.
-- Assign priorities [P0], [P1], [P2].
-- **Rule:** Define 1 clear **Validation Metric** per Task (e.g., "Load time < 2s").
-- Define clear success criteria for each task.
+- Review **[roadmap.md#Backlog]** for relevant items.
+- Break large features into **Vertical Slices** (Tasks).
+- **Spec Creation:** Update **[.mydocs/phases/<current-phase>/spec.md]** with technical requirements and **Validation Metrics**.
 
-## 5. Decision Checkpoint
-- After resolving a branch of the design tree:
-  - Commit decision record: `git commit -m "docs(adr): record decision 0NNN"`
+## 5. Execution Strategy
+- Decide if the task is:
+  - **Inline:** Complex architecture, 3+ files (Main Thread).
+  - **Delegated:** Surgical edits, investigation, or review (`cavecrew`).

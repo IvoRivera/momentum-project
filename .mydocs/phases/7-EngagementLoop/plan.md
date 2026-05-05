@@ -1,27 +1,28 @@
-# Phase 7 Plan: Engagement Loop
+# Phase 7 Plan: Squad Infrastructure & XP Core
 
 ## Vertical Slices
 
-### Task 1: The Side-line (Ghost Mode) [P0]
-- [ ] Implement `cooldownExpiry` in `timerStore`.
-- [ ] Add `isGhosting` reactive state.
-- [ ] Create `GhostOverlay` component with countdown.
-- [ ] Update `handleToggle` to respect cooldown.
-- **Validation**: Manual fail (Strike II) -> Confirm 5m lockout.
+### Task 1: Squad Matchmaking (P0)
+- **Goal**: Group users into rooms of max 5.
+- **Scope**: DB `rooms` table, `room_id` in `sessions`, `timerStore` logic.
+- **Validation**: Start session -> Verify `room_id` assigned in DB.
 
-### Task 2: Momentum Streaks [P1]
-- [ ] Add `currentStreak` to session state.
-- [ ] Implement multiplier logic in `tick` (e.g., +5 pts per consecutive block).
-- [ ] Visual indicator of current streak in `pointsStatus` (e.g., `x2`, `x3`).
-- **Validation**: Complete two 25m blocks -> Confirm total points = 25 + 30 = 55.
+### Task 2: XP & Rank Logic (P1)
+- **Goal**: Core progression and level gating.
+- **Scope**: Profile updates, XP calculation, Rank gating (Level check + consistency).
+- **Validation**: Complete session -> Verify XP grant. Check level gating logic.
 
-### Task 3: Achievement Infrastructure [P2]
-- [ ] Create `badges` table in Supabase.
-- [ ] Create `BadgePopUp` component.
-- [ ] Logic to check for "Steady Hand" milestone at end of session.
-- **Validation**: Sync 3 sessions -> Confirm badge awarded in DB.
+### Task 3: Human-Bot v2 (P1)
+- **Goal**: Social presence in rooms.
+- **Scope**: `bot-manager` Edge Function update (room occupancy, delays, random timers).
+- **Validation**: Confirm bot joins room with 1 human within delay window.
+
+### Task 4: Economy Infrastructure (P2)
+- **Goal**: Asset ownership and Buffs.
+- **Scope**: `user_assets` table, `shards` economy, initial state Buff logic.
+- **Validation**: Bank block -> Verify shards. Equip asset -> Verify timer buff.
 
 ## Success Criteria
-- Cooldown effectively prevents "Rage Starting" after a failure.
-- Multipliers provide a clear incentive to push for the "Next Block".
-- User profile shows initial badge progress.
+- Users are never "orphaned" in an empty global lobby.
+- XP provides meaningful progression feedback.
+- Infrastructure supports "Buffs" for Phase 8 Shop.

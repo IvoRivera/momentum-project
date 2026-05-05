@@ -1,44 +1,28 @@
 <!-- 
-  WHEN: During the actual coding/implementation process. 
-  USE CASE: Executing vertical slices, logging changes, and maintaining version history. 
+  WHEN: During the actual implementation of a vertical slice. 
+  USE CASE: Re-executable cycle for surgical edits and task tracking. 
 -->
-# 02 - Execution & Tracking Guidelines (Coding & Implementation)
+# 02 - Execution Loop (Atomic)
 
-Systematic flow for task execution and atomic logging.
+The core re-executable loop for implementing features.
 
-## 1. Task Execution
-- Pick next priority task from **[.mydocs/phases/<current-phase>/plan.md]**.
-- Verify logic against **[.mydocs/phases/<current-phase>/spec.md]**.
-- Implement code changes following established architecture.
-- **Rule (Atomic Logic):** No more than 1-2 files per commit. Keep changes focused.
-- **Skill:** Use `caveman-commit` to generate ultra-compressed commit messages.
+## 1. Loop Initialization
+- Read **spec.md** and **status.md** for the current phase.
+- Identify the next `[ ]` task in **status.md**.
 
-## 2. Atomic Git Commits
-- Commit after every functional sub-task or task completion.
-- **Mandatory:** Max 2 files per commit. If > 2 files, split into separate logic steps.
-- **Automation:** Invoke `caveman-commit` skill for standardized formatting.
-- Format: `type(scope): concise description`.
-  - `feat`: New functionality.
-  - `debt`: Technical debt cleanup.
-  - `fix`: Bug fix.
-  - `docs`: Documentation update.
-- Never batch multiple unrelated features in one commit.
+## 2. The Atomic Cycle (Repeat per task)
+1. **Investigate**: Use `cavecrew-investigator` to find code sites.
+2. **Build**: Use `cavecrew-builder` (Max 2 files).
+3. **Commit**: Use `caveman-commit` immediately after edit.
+4. **Verify**: Run code/logs. Record proof.
+5. **Log**: Mark task as `[x]` in **status.md** and update the Task Log.
+6. **Roadmap Sync**: Update the corresponding `[ ]` in **roadmap.md** immediately to prevent drift.
 
-## 3. Modification Log
-- Maintain **[.mydocs/phases/<current-phase>/status.md]**.
-- For every task finished:
-  - List files changed + concise "why".
-  - Record verification results (UI screenshots, logs, console output).
+## 3. Context Protection
+- Use `caveman` mode for communications.
+- Delegate sub-investigations to `05-DELEGATION.md`.
+- **Rule:** If the task requires > 2 files or complex architecture, step out of the loop and use the main thread.
 
-## 4. Technical Debt Identification
-- If a shortcut is taken, record it immediately in **status.md** and **project_status.md**.
-
-## 5. Verification
-- Run build/test to ensure no regressions.
-- Cross-reference code with PRD principles.
-
-## 6. Phase Closure (Closure Protocol)
-- **Mandatory:** Create **[.mydocs/phases/<current-phase>/SUMMARY.md]** after Phase end.
-- **Backlog Sync:** Move all `POSTPONED` or incomplete `[P2]` items from `SUMMARY.md` to **[roadmap.md#Backlog]**.
-- Update **[project_status.md]** with new features and refined Technical Debt.
-- Update **[roadmap.md]** marking Phase as `DONE`.
+## 4. Continuity
+- Do not move to Task N+1 until Step 5 & 6 (Log & Roadmap Sync) are completed.
+- For phase-level maintenance (Summaries, Debt Sync), proceed to **03-SYNC.md**.

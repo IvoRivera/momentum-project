@@ -55,15 +55,30 @@ Permite cerrar conscientemente la sesión y reforzar el ciclo de logro.
 
 ---
 
+### 3. Presencia y Matchmaking (Squads)
+
+**FR10: Matchmaking de Squads**
+- Al iniciar el timer, el usuario entra a una "Squad" de máximo 5 personas.
+- Prioridad: Agrupar al menos a 2 usuarios reales lo antes posible.
+- **Bono de Amigos**: +10% XP si te unes a una sesión con un amigo (Premium).
+
+**FR11: Bots Humanoides v2**
+- Si el usuario está solo: Un bot se une aleatoriamente entre los 3-5 minutos.
+- El bot tiene un timer "fake" inicializado entre 3m y 5h para realismo.
+- Comportamiento: Pausas orgánicas y salida de sala realista.
+
+**FR12: Salas Privadas (Premium)**
+Capacidad de crear squads privados para compartir con amigos.
+
+**FR6: Sesiones Simuladas**
+
+Usuarios simulados con nombres neutrales y comportamiento orgánico para evitar estados vacíos.
+
 ## 3.2 Capa Social y Presencia
 
 **FR5: Presencia en Vivo (Default)**
 
 Indicador visible de cuántas personas están enfocadas actualmente.
-
-**FR6: Sesiones Simuladas**
-
-Usuarios simulados con nombres neutrales y comportamiento orgánico para evitar estados vacíos.
 
 **FR7: Comparación de Momentum (Opt-in)**
 
@@ -211,7 +226,25 @@ Freemium con trial extendido
 
 ---
 
-# 11. Regla Final
+# 12. Gamificación y Economía
 
+**FR13: Sistema de XP y Rangos**
+- **XP de Momentum**: 1m enfocado = 1 XP.
+- **Penalización**: Un Strike reduce a la mitad (50%) el XP ganado en esa sesión.
+- **Rangos (Hitos)**: Basados en nivel. El paso a hitos clave (ej: Nivel 10) requiere consistencia (ej: 10 sesiones completadas).
+
+**FR14: Economía Dual (Shards vs Gems)**
+- **Shards (Gratis)**: Ganados por subir de nivel (Recompensa Grande) y Banking (Recompensa continua).
+- **Gems (Premium)**: Compradas con dinero real.
+- **Uso**: Shards compran cosméticos básicos (costo alto). Gems compran cosméticos premium y básicos (costo bajo).
+
+**FR15: Inventario y Buffs Funcionales**
+- **Hats/Skins**: No son solo estéticos. Proveen buffs menores:
+  - +1 Escudo inicial.
+  - +30s de tiempo de pausa extra.
+  - Protección contra el primer Strike.
+- **Tienda**: Modal integrado en el Lobby (Fase 8).
+
+# Regla Final
 > Si el usuario tiene que pensar demasiado antes de empezar, el producto está mal diseñado
 >

@@ -41,7 +41,7 @@
 ### Fase 5: Refinamiento & Escalamiento (Semana 5) - ACTIVE
 - [x] Refined Timer UX (Gestures/Shortcuts)
 - [x] Session Summary & Tagging
-- [ ] Points Sync: Local -> Supabase User metadata
+- [x] Points Sync: Local -> Supabase Profile
 - [ ] Group Challenges (Moved to Backlog)
 - [ ] Global Leaderboard (Moved to Backlog)
 - [ ] Advanced Telemetry (Moved to Backlog)
@@ -53,21 +53,31 @@
 - [x] Límites de Pausa Dinámicos (1m/10m)
 - [x] UI de Tensión (Puntos Pendientes 🔒)
 
-### Fase 6.5: Validacion & Chaos Testing - ACTIVE
-- [ ] **Phase 6.5: System Validation** [IN_PROGRESS]
-- [ ] Banking/Strike Edge Case Verification
-- [ ] Auth History Migration Check
-- [ ] Multi-tab Sync Stability
+### Fase 6.5: Validacion & Chaos Testing - DONE
+- [x] **Phase 6.5: System Validation** ([Summary](./phases/6.5-Validation/SUMMARY.md))
+- [x] Banking/Strike Edge Case Verification
+- [x] Auth History Migration Check
+- [x] RLS & DB Hardening (Phase 6.5)
+- [x] Multi-tab Sync Stability (BroadcastChannel logic)
 
-### Fase 7: Engagement Loop (Semana 7) - IDLE
-- [ ] **Phase 7: Engagement Loop** (Badges, Streaks, Ghost Mode)
+### Fase 7: Engagement Loop (Squads & XP) - DONE
+- [x] **Phase 7: Squads & XP** ([Summary](./phases/7-EngagementLoop/SUMMARY.md))
+- [x] **P0: Squad Infrastructure** (Rooms of 5, join/create logic)
+- [x] **P1: XP & Rank Core** (Linear XP, Rank Gating by consistency)
+- [x] **P1: Human-Bot v2** (Join delay, realist timers 3m-5h)
+- [x] **P2: Economy Infra** (`user_assets` table, shard earning)
 
-## Backlog (Unordered)
-- **[Phase 6]** Sound/Visual cues for imminent Strike (countdown < 10s).
-- **[Phase 7]** Integration of "Focus Streaks" into Banking logic.
-- **[Phase 3]** Tiered subscription integration (Stripe/RevenueCat).
-- **[Phase 4]** Swipe-down gesture for universal modal closing.
-- **[Phase 5]** Group Challenges (Shared focus goals).
-- **[Phase 5]** Global Leaderboard (Points based).
+### Fase 8: Shop & Personalization - IDLE
+- [ ] **Phase 8: The Animal Shop** (Lobby modal, buy logic)
+- [ ] **Phase 8: Premium Gems** (Stripe/Store integration)
+- [ ] **Phase 8: Functional Buffs** (Hats with shield/+time stats)
+- [ ] **Phase 8: Squad Bonuses** (+10% XP focusing with friends)
+
+## Backlog (Prioritized)
+1. **[High]** Multi-tab Sync Stability (BroadcastChannel/Deduplication).
+2. **[High]** Private Squads (Premium): Create & Share focus links.
+3. **[Mid]** Achievement System: Medallas por banking y rachas.
+4. **[Low]** Micro-transacciones opcionales para skins únicos.
+5. **[Low]** Desafíos Grupales: Metas compartidas para squads.
 - **[Phase 5]** Advanced Telemetry (Heatmaps/Dropoff analysis).
 - **[General]** Private rooms & invites.

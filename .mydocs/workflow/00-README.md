@@ -6,12 +6,14 @@ Guidelines for systematic development, documentation, and handover.
 | File | When to use | Core Goal |
 | :--- | :--- | :--- |
 | **01-PLANNING** | Before coding | Define domain & record ADRs. |
-| **02-EXECUTION** | While coding | Atomic commits (max 2 files) + spec check. |
-| **03-REVIEW** | After task | UX pass + Sync Roadmap & Status. |
-| **04-FRESH-BUGS** | Instant fix | Fix in-turn with high context. |
-| **05-COMPLEX-BUGS** | Deep debugging | Multi-turn RCA + debugging folders. |
-| **06-PAUSE** | Ending session | Create `CHECKPOINT.md`. |
-| **07-RESUME** | Starting session | Load context & rules. |
+| **02-EXECUTION** | While coding | Atomic Loop + Commit + Roadmap Sync. |
+| **03-SYNC** | Maintenance | Summary generation + Backlog Sync. |
+| **04-REVIEW** | After task | UX pass + Reflection. |
+| **05-DELEGATION** | Repeatable tasks | Use subagents (`cavecrew`) to save tokens. |
+| **06-FRESH-BUGS** | Instant fix | Fix in-turn with high context. |
+| **07-COMPLEX-BUGS** | Deep debugging | Multi-turn RCA + debugging folders. |
+| **08-PAUSE** | Ending session | Create `CHECKPOINT.md`. |
+| **09-RESUME** | Starting session | Load context & rules. |
 
 ---
 

@@ -34,3 +34,12 @@
 - **Pause Overlay:**
   - Display large countdown: `REGRESA EN: MM:SS`.
   - Color shift: Becomes more red as countdown nears 0.
+
+## 5. Ghost Mode (Penalty State)
+- **Trigger:** Reaching **Strike II**.
+- **Cooldown:** 5 Minutes (300s).
+- **Behavior:**
+  - User can start a timer, but `isGhosting` is true.
+  - Points earned: **0**.
+  - Banking: **Disabled**.
+- **UI:** Show "GHOST MODE" and remaining cooldown in place of the timer or as an overlay.
