@@ -56,6 +56,18 @@ export default function TimerScreen() {
       setPaywallVisible(true);
     }
   }, [shouldShowPaywall]);
+  useEffect(() => {
+    const handleUnload = () => {
+      if (isActive) {
+        // No async in unload, but we can try to send a Beacon or similar
+        // For now, reliance on syncSession to handle orphans is safer, 
+        // but user wants a clean slate.
+      }
+    };
+    window.addEventListener('beforeunload', handleUnload);
+    return () => window.removeEventListener('beforeunload', handleUnload);
+  }, [isActive]);
+
   const { 
     elapsed, isActive, isGhosting, isPaused, shieldCharges, points, lastTick, totalPoints,
     testMode, toggleTestMode,
@@ -219,7 +231,10 @@ export default function TimerScreen() {
       }}
     >
       <View style={styles.persistentHeader}>
-        <Text style={styles.userNameText}>{user?.email?.split('@')[0] || anonName}</Text>
+        <View>
+          <Text style={styles.userNameText}>{user?.email?.split('@')[0] || anonName}</Text>
+          <Text style={styles.totalPointsHeader}>✦ {totalPoints} PTS</Text>
+        </View>
         <TouchableOpacity 
           onPress={toggleTestMode}
           style={{ marginLeft: 10, opacity: 0.3 }}
@@ -636,6 +651,12 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '600',
     opacity: 0.8,
+  },
+  totalPointsHeader: {
+    color: '#aaa',
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 1,
   },
   persistentHeader: {
     position: 'absolute',

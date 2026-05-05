@@ -117,16 +117,11 @@ export const useTimerStore = create<TimerState>()(
       .maybeSingle();
 
     if (!error && data) {
-      const start = new Date(data.started_at).getTime();
-      const now = Date.now();
-      const diff = Math.floor((now - start) / 1000);
-      
-      set({ 
-        isActive: true, 
-        sessionId: data.id, 
-        startTime: start,
-        elapsed: diff 
-      });
+      // We found an orphan session. Mark it as completed.
+      await supabase
+        .from('sessions')
+        .update({ status: 'completed', label: 'orphan_reload' })
+        .eq('id', data.id);
     }
   },
   stopTimer: async (tag?: string) => {
